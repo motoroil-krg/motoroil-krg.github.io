@@ -66,6 +66,8 @@ SERVICES = [
     dict(slug="zamena-masla-v-mostah-i-razdatke", name="Замена масла в мостах и раздатке", short="Мосты и раздатка", price=2000, frm=False,
          price_text="2 000 ₸"),
 ]
+CARD_PRICE = {"zamena-masla-v-dvigatele": "0 ₸ / 3 000 ₸", "zamena-masla-v-variatore-cvt": "от 10 000 ₸", "zamena-masla-v-robote-dct-dsg": "от 8 000 ₸",
+    "zamena-masla-v-akpp": "от 3 000 ₸", "zamena-masla-v-mufte-haldex": "10 000 ₸", "zamena-tormoznoj-zhidkosti": "8 000 ₸", "zamena-masla-v-mostah-i-razdatke": "2 000 ₸"}
 PRICE_ROWS = [
     ("Замена масла в двигателе (со своим маслом)", "3 000 ₸", "zamena-masla-v-dvigatele"),
     ("Замена масла в двигателе при покупке масла у нас", "бесплатно", "zamena-masla-v-dvigatele"),
@@ -270,16 +272,19 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/img/{og_img}">
-<meta name="theme-color" content="#0b7a3e">
+<meta name="theme-color" content="#05080a">
 {'<meta name="msvalidate.01" content="A5C91429208600CE5E65E26221DB3336">' if path == "/" else ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/style.css?v=4">
 {"".join(ld(s) for s in sc)}
 </head>
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
 <header class="top">
  <div class="wrap top-in">
-  <a class="logo" href="/" aria-label="Motor Oil — на главную"><img src="/favicon.svg" alt="" width="34" height="34"><span>MOTOR&nbsp;OIL<small>Караганда</small></span></a>
+  <a class="logo" href="/" aria-label="Motor Oil — на главную"><img src="/favicon.svg" alt="" width="36" height="36"><span>MOTOR&nbsp;OIL<small>Oil change · KRG</small></span></a>
   <nav class="menu">{nav}</nav>
   <a class="btn btn-sm" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>
  </div>
@@ -296,6 +301,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
   <div class="muted">Обновлено {TODAY}</div>
  </div>
 </footer>
+<script src="/app.js?v=4" defer></script>
 <div class="callbar"><a href="tel:{PHONE_TEL}">Позвонить</a><a href="{WA}" class="wa">WhatsApp</a></div>
 </body>
 </html>
@@ -313,7 +319,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
 PAGES = []
 
 def cta(text="Узнать точную цену для вашей машины"):
-    return f"""<section class="cta"><div class="wrap"><h2>{e(text)}</h2>
+    return f"""<section class="cta"><div class="wrap rv"><span class="hud">Связь</span><h2>{e(text)}</h2>
 <p>Напишите марку, модель и год или пришлите VIN — подберём масло и скажем стоимость.</p>
 <p class="btns"><a class="btn" href="{WA}">Написать в WhatsApp</a> <a class="btn btn-ghost" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p></div></section>"""
 
@@ -354,54 +360,97 @@ TRUST = f"""<ul class="trust">
 # ================= СТРАНИЦЫ =================
 def build_home():
     brands = "".join(f'<a class="chip" href="/marki/{b["slug"]}/">{b["name"]}</a>' for b in BRANDS) + '<a class="chip" href="/marki/drugie-marki/">Другие марки</a>'
+    svc = "".join(f'<a href="/uslugi/{s["slug"]}/"><span class="n">{i+1:02d} / SERVICE</span><span class="t">{e(s["name"])}</span><span class="p">{e(CARD_PRICE[s["slug"]])}</span></a>' for i, s in enumerate(SERVICES))
     body = f"""
 <section class="hero"><div class="wrap hero-in">
- <div>
-  <h1>Замена масла в Караганде — специалисты по китайским авто</h1>
-  <p class="lead">Motor Oil — сеть из 4 пунктов замены масла и магазин автомасел. Двигатель, вариатор CVT, робот DCT, АКПП, Haldex. Работаем с {BRANDS_CN} и другими марками.</p>
-  <p class="price-hero">Замена масла в двигателе — <b>бесплатно</b> при покупке масла у нас, со своим маслом — 3 000 ₸</p>
-  <p class="btns"><a class="btn" href="{WA}">Написать в WhatsApp</a> <a class="btn btn-ghost" href="tel:{PHONE_TEL}">Позвонить {PHONE_DISPLAY}</a></p>
-  <p class="rating">★ 5,0 в 2ГИС — более 280 оценок · <a href="/tochki/">4 адреса</a> · {HOURS_TEXT}</p>
+ <div class="rv in">
+  <p class="status" id="status"><i class="dot"></i><span>{HOURS_TEXT}</span></p>
+  <h1>Замена масла <span class="grad">в Караганде</span></h1>
+  <p class="lead">Сеть из 4 пунктов Motor Oil и магазин автомасел. Специалисты по китайским авто: {BRANDS_CN}. Двигатель, вариатор CVT, робот DCT, АКПП, Haldex.</p>
+  <p class="price-hero">Замена масла в двигателе — <b>бесплатно</b> при покупке масла у нас, со своим маслом — <b>3 000 ₸</b></p>
+  <p class="btns"><a class="btn" href="{WA}">Написать в WhatsApp</a> <a class="btn btn-ghost" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p>
  </div>
- {pic("vyveska-motor-oil", "Вывеска Motor Oil над пунктом замены масла в Караганде", "hero-img", eager=True)}
-</div></section>
+ <div class="orbit" aria-hidden="true">
+  <span class="tag o1">ДВС <b>3 000 ₸</b></span>
+  <span class="tag o2">CVT <b>от 10 000 ₸</b></span>
+  <span class="tag o3">Видео работы <b>30 дней</b></span>
+  <span class="tag o4">2ГИС <b>★ 5,0</b></span>
+ </div>
+</div><div class="scroll-hint" aria-hidden="true">scroll<i></i></div></section>
+
+<div class="marquee" aria-hidden="true"><div class="mq">{"".join(f"<span>{x}</span>" for x in (["JETOUR","CHERY","HAVAL","GEELY","CHANGAN","EXEED","TOYOTA","HYUNDAI","KIA","VW"]*2))}</div></div>
 
 <section><div class="wrap">
+ <div class="stats rv">
+  <div class="stat"><b>4</b><span>пункта в Караганде</span></div>
+  <div class="stat"><b>5,0</b><span>рейтинг в 2ГИС</span></div>
+  <div class="stat"><b>280+</b><span>оценок клиентов</span></div>
+  <div class="stat"><b>30</b><span>дней храним видео работы</span></div>
+ </div>
+</div></section>
+
+<section><div class="wrap rv">
+ <span class="hud">Услуги и цены</span>
+ <h2>Что меняем</h2>
+ <div class="svc">{svc}</div>
+</div></section>
+
+<section class="kinetic"><div class="sticky"><div class="wrap">
+ <span class="hud">Как мы работаем</span>
+ <span class="kw">Подбор <em>по VIN</em></span>
+ <span class="kw">Масло <em>по допуску</em></span>
+ <span class="kw">Видео <em>каждой работы</em></span>
+ <span class="kw">Документы <em>для гарантии</em></span>
+ <div class="kbar"></div>
+ <p class="kcap">Определяем двигатель и коробку по VIN, заливаем масло с допуском производителя, снимаем работу на видео и храним запись 30 дней, делаем запись в электронной сервисной книжке.</p>
+</div></div></section>
+
+<section class="alt"><div class="wrap rv">
+ <span class="hud">Гарантии</span>
  <h2>Почему к нам едут</h2>{TRUST}
 </div></section>
 
-<section class="alt"><div class="wrap">
+<section><div class="wrap rv">
+ <span class="hud">Прайс</span>
  <h2>Цены на замену масла</h2>
- <p>Цены одинаковые на всех точках. Точную сумму за вариатор и робот называем по VIN — она зависит от объёма и жидкости.</p>
+ <p class="muted">Цены одинаковые на всех точках. Точную сумму за вариатор и робот называем по VIN — она зависит от объёма и жидкости.</p>
  {price_table()}
- <p><a href="/uslugi/">Подробно об услугах →</a></p>
 </div></section>
 
-<section><div class="wrap">
- <h2>Обслуживаем китайские автомобили</h2>
- <p>Знаем, на каких моделях стоит вариатор, а на каких — «мокрый» робот 7DCT, и какие жидкости нужны каждой коробке. Обслуживаем и другие марки.</p>
+<section class="alt"><div class="wrap rv">
+ <span class="hud">Китайские авто</span>
+ <h2>Знаем каждую коробку</h2>
+ <p class="lead">Знаем, на каких моделях стоит вариатор, а на каких — «мокрый» робот 7DCT, и какие жидкости нужны каждой коробке. Обслуживаем и другие марки.</p>
  <p class="chips">{brands}</p>
 </div></section>
 
-<section class="alt"><div class="wrap">
- <h2>Адреса в Караганде</h2>
+<section><div class="wrap rv">
+ <span class="hud">Боксы</span>
+ <h2>Как у нас</h2>
+ <div class="gallery">
+  {pic("interer-yama-zamena-masla", "Смотровая яма и стеллажи с маслами в пункте Motor Oil")}
+  {pic("boks-4-dyusembekova-67-6", "Бокс №4 Motor Oil на ул. Дюсембекова, 67/6")}
+  {pic("filtry-v-nalichii", "Фильтры и масла в наличии в Motor Oil")}
+ </div>
+</div></section>
+
+<section class="alt"><div class="wrap rv">
+ <span class="hud">Адреса</span>
+ <h2>4 точки в Караганде</h2>
  {points_cards()}
 </div></section>
 
-<section><div class="wrap two">
- {pic("interer-yama-zamena-masla", "Смотровая яма и стеллажи с маслами в пункте Motor Oil", "rounded")}
- {pic("boks-4-dyusembekova-67-6", "Бокс №4 Motor Oil на ул. Дюсембекова, 67/6", "rounded")}
-</div></section>
-
-<section class="alt"><div class="wrap">
+<section><div class="wrap rv">
+ <span class="hud">FAQ</span>
  <h2>Частые вопросы</h2>
  {faq_html(FAQ[:6])}
  <p><a href="/faq/">Все вопросы и ответы →</a></p>
 </div></section>
 
-<section><div class="wrap">
+<section class="alt"><div class="wrap rv">
+ <span class="hud">Отзывы</span>
  <h2>Оставьте отзыв</h2>
- <p>Отзывы помогают другим водителям найти нас. Спасибо, что пишете!</p>
+ <p class="muted">Отзывы помогают другим водителям найти нас. Спасибо, что пишете!</p>
  <p class="btns"><a class="btn btn-ghost" href="{REVIEW_GOOGLE}" rel="nofollow">Отзыв в Google</a> <a class="btn btn-ghost" href="{REVIEW_YANDEX}" rel="nofollow">Отзыв в Яндексе</a> <a class="btn btn-ghost" href="{POINTS[0]['gis']}/tab/reviews" rel="nofollow">Отзыв в 2ГИС</a></p>
 </div></section>
 {cta()}
@@ -458,7 +507,7 @@ SERVICE_TEXT = {
 
 def build_services():
     cards = "".join(f'<article class="card"><h3><a href="/uslugi/{s["slug"]}/">{e(s["name"])}</a></h3><p class="big">{e(s["price_text"])}</p></article>' for s in SERVICES)
-    body = f"""<section><div class="wrap"><h1>Услуги и цены Motor Oil в Караганде</h1>
+    body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>Услуги и цены Motor Oil в Караганде</h1>
 <p class="lead">Цены одинаковые на всех точках сети. Работаем {HOURS_TEXT}.</p>{price_table()}
 <p class="muted">Цены по прайсу на {TODAY}. Стоимость вариатора и робота зависит от объёма и типа жидкости — уточним по VIN.</p>
 <h2>Все услуги</h2><div class="grid">{cards}</div></div></section>{cta()}"""
@@ -471,7 +520,7 @@ def build_services():
         t = SERVICE_TEXT[s["slug"]]
         steps = "".join(f"<li>{e(x)}</li>" for x in t["steps"])
         rel_brands = "".join(f'<a class="chip" href="/marki/{b["slug"]}/">{b["name"]}</a>' for b in BRANDS)
-        body = f"""<section><div class="wrap"><h1>{e(t['h1'])}</h1>
+        body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>{e(t['h1'])}</h1>
 <p class="lead">{e(t['intro'])}</p>
 <p class="price-hero">Цена: <b>{e(s['price_text'])}</b></p>
 {('<p class="muted">' + e(s['note']) + '</p>') if s.get('note') else ''}
@@ -492,7 +541,7 @@ def build_services():
 def build_brands():
     cards = "".join(f'<article class="card"><h3><a href="/marki/{b["slug"]}/">Замена масла {b["name"]}</a></h3><p>{e(", ".join(m for m, _ in b["models"]))}</p></article>' for b in BRANDS)
     cards += f'<article class="card"><h3><a href="/marki/drugie-marki/">Другие марки</a></h3><p>{e(OTHER_BRANDS)}</p></article>'
-    body = f"""<section><div class="wrap"><h1>Замена масла в китайских автомобилях в Караганде</h1>
+    body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>Замена масла в китайских автомобилях в Караганде</h1>
 <p class="lead">Китайские автомобили — наша основная специализация. На каждую машину подбираем масло и жидкости по допуску производителя, коробку определяем по VIN.</p>
 <div class="grid">{cards}</div></div></section>{cta()}"""
     page("/marki/", f"Замена масла в китайских авто в Караганде: {BRANDS_CN} | Motor Oil",
@@ -508,7 +557,7 @@ def build_brands():
             (f"Сохранится ли гарантия на {b['name']}?",
              "Используем масла и фильтры с допуском производителя, выдаём документы и делаем запись в электронной сервисной книжке, видео работы храним 30 дней. Условия гарантии лучше заранее уточнить у вашего дилера."),
         ]
-        body = f"""<section><div class="wrap"><h1>Замена масла {b['name']} в Караганде</h1>
+        body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>Замена масла {b['name']} в Караганде</h1>
 <p class="lead">Обслуживаем {b['name']} на всех точках Motor Oil: моторное масло, вариатор CVT, робот DCT, АКПП, редукторы и тормозная жидкость.</p>
 <p class="price-hero">Двигатель — <b>бесплатно</b> при покупке масла у нас, со своим маслом — 3 000 ₸</p>
 <h2>Какие {b['name']} чаще всего обслуживаем</h2>
@@ -522,7 +571,7 @@ def build_brands():
         page(f"/marki/{b['slug']}/", f"Замена масла {b['name']} в Караганде — вариатор, робот DCT, АКПП | Motor Oil",
              f"Замена масла {b['name']} в Караганде: двигатель бесплатно при покупке масла, CVT от 10 000 ₸, DCT от 8 000 ₸. {', '.join(m for m, _ in b['models'][:3])}.",
              body, schemas=[faq_schema(faq_b)], crumbs=[("Главная", "/"), ("Марки", "/marki/"), (b["name"], f"/marki/{b['slug']}/")])
-    body = f"""<section><div class="wrap"><h1>Замена масла для любых марок в Караганде</h1>
+    body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>Замена масла для любых марок в Караганде</h1>
 <p class="lead">Хотя специализируемся на китайских авто, обслуживаем и другие марки: {e(OTHER_BRANDS)}.</p>
 <ul class="trust"><li><b>Toyota, Lexus, Hyundai, Kia</b> — двигатель, АКПП, вариатор, редукторы полного привода.</li>
 <li><b>Volkswagen, Skoda, Audi</b> — двигатель, DSG, муфта Haldex.</li>
@@ -534,7 +583,7 @@ def build_brands():
          body, crumbs=[("Главная", "/"), ("Марки", "/marki/"), ("Другие марки", "/marki/drugie-marki/")])
 
 def build_points():
-    body = f"""<section><div class="wrap"><h1>Адреса Motor Oil в Караганде</h1>
+    body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>Адреса Motor Oil в Караганде</h1>
 <p class="lead">4 пункта замены масла, все работают {HOURS_TEXT}. Телефон и WhatsApp для всех точек: <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>.</p>
 {points_cards()}</div></section>{cta()}"""
     page("/tochki/", "Адреса пунктов замены масла Motor Oil в Караганде",
@@ -546,8 +595,8 @@ def build_points():
                 (f'<a class="btn btn-ghost" href="{p["yandex"]}" rel="nofollow">Яндекс Карты</a>' if p.get("yandex") else ""),
                 f'<a class="btn btn-ghost" href="{gq}" rel="nofollow">Google Maps</a>']
         others = " · ".join(f'<a href="/tochki/{q["slug"]}/">{e(q["short"])}</a>' for q in POINTS if q is not p)
-        body = f"""<section><div class="wrap two">
-<div><h1>Motor Oil — {e(p['title'])}</h1>
+        body = f"""<section><div class="wrap two rv in">
+<div><span class="hud">Точка · {e(p['short'])}</span><h1>Motor Oil — {e(p['title'])}</h1>
 <p class="lead">Пункт замены масла{' и магазин автомасел' if p.get('main') else ''} в Караганде. Специализация — китайские автомобили: {BRANDS_CN}.</p>
 <dl class="nap"><dt>Адрес</dt><dd>{e(p['street'])}, Караганда</dd>
 <dt>Как найти</dt><dd>{e(p['landmark'])}</dd>
@@ -565,7 +614,7 @@ def build_points():
              body, schemas=[point_schema(p)], crumbs=[("Главная", "/"), ("Адреса", "/tochki/"), (p["short"], f"/tochki/{p['slug']}/")])
 
 def build_faq():
-    body = f"""<section><div class="wrap"><h1>Вопросы и ответы о замене масла</h1>{faq_html(FAQ)}</div></section>{cta("Не нашли ответ?")}"""
+    body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>Вопросы и ответы о замене масла</h1>{faq_html(FAQ)}</div></section>{cta("Не нашли ответ?")}"""
     page("/faq/", "Частые вопросы о замене масла — Motor Oil Караганда",
          "Ответы на вопросы: цена замены масла, своё масло, гарантия дилера, вариатор и робот DCT, юрлица, график и адреса Motor Oil в Караганде.",
          body, schemas=[faq_schema(FAQ)], crumbs=[("Главная", "/"), ("Вопросы", "/faq/")])
@@ -577,6 +626,7 @@ def build_static():
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b7a3e"/>'
         '<path d="M32 10c6 9 13 17 13 25a13 13 0 0 1-26 0c0-8 7-16 13-25z" fill="#f6c000"/>'
         '<text x="32" y="44" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0b3d20">MO</text></svg>')
+    open(os.path.join(OUT, "app.js"), "w", encoding="utf-8").write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.js"), encoding="utf-8").read())
     open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
     sm = "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{TODAY}</lastmod></url>" for p, _ in PAGES)
