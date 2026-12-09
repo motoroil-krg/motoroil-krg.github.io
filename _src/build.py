@@ -271,6 +271,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/img/{og_img}">
 <meta name="theme-color" content="#0b7a3e">
+{'<meta name="msvalidate.01" content="A5C91429208600CE5E65E26221DB3336">' if path == "/" else ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 {"".join(ld(s) for s in sc)}
