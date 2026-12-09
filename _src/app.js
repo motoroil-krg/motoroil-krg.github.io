@@ -2,6 +2,17 @@
   var d=document, w=window; d.documentElement.classList.add('js');
   var reduce=w.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Автообновление: если на сайте вышла новая версия, страница перезагрузится сама
+  (function(){
+    var m=d.querySelector('meta[name=build]');if(!m||!w.fetch)return;var cur=m.content,busy=0;try{var q=new URL(location.href);if(q.searchParams.get('v')===cur){q.searchParams.delete('v');history.replaceState(null,'',q.toString())}}catch(e){}
+    function check(){if(busy||d.hidden)return;busy=1;
+      fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){busy=0;
+        if(!j||!j.v||j.v===cur)return;var k='mo-rl-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1)}catch(e){}
+        var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString());
+      }).catch(function(){busy=0});}
+    setTimeout(check,1500);d.addEventListener('visibilitychange',check);w.addEventListener('pageshow',function(e){if(e.persisted)check()});setInterval(check,180000);
+  })();
+
   // Статус «открыто/закрыто» по времени Караганды (UTC+5)
   var st=d.getElementById('status');
   if(st){

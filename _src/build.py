@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
 """Генератор статического сайта MOTOR OIL. Запуск: python3 build.py <out_dir> [base_url]"""
-import json, os, sys, html, datetime
+import json, os, sys, html, datetime, hashlib
+_SRC = os.path.dirname(os.path.abspath(__file__))
+def _h(*names):
+    m = hashlib.md5()
+    for n in names: m.update(open(os.path.join(_SRC, n), "rb").read())
+    return m.hexdigest()[:8]
+V_CSS, V_JS, V_PY = _h("style.css"), _h("app.js"), _h("build.py")
+BUILD = hashlib.md5((V_CSS + V_JS + V_PY).encode()).hexdigest()[:10]
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "site"
 BASE = (sys.argv[2] if len(sys.argv) > 2 else "https://motoroil-krg.github.io").rstrip("/")
@@ -273,11 +280,12 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/img/{og_img}">
 <meta name="theme-color" content="#05080a">
+<meta name="build" content="{BUILD}">
 {'<meta name="msvalidate.01" content="A5C91429208600CE5E65E26221DB3336">' if path == "/" else ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="/style.css?v=4">
+<link rel="stylesheet" href="/style.css?v={V_CSS}">
 {"".join(ld(s) for s in sc)}
 </head>
 <body>
@@ -301,7 +309,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
   <div class="muted">Обновлено {TODAY}</div>
  </div>
 </footer>
-<script src="/app.js?v=4" defer></script>
+<script src="/app.js?v={V_JS}" defer></script>
 <div class="callbar"><a href="tel:{PHONE_TEL}">Позвонить</a><a href="{WA}" class="wa">WhatsApp</a></div>
 </body>
 </html>
@@ -629,6 +637,7 @@ def build_static():
     open(os.path.join(OUT, "app.js"), "w", encoding="utf-8").write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.js"), encoding="utf-8").read())
     open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
+    open(os.path.join(OUT, "version.json"), "w").write(json.dumps({"v": BUILD}))
     sm = "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{TODAY}</lastmod></url>" for p, _ in PAGES)
     open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
