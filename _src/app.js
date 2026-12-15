@@ -21,7 +21,7 @@
     var isOpen=m>=o[0]&&m<o[1], close=day===0?'19:00':'20:00';
     var next=(day===6&&m>=o[1])||(day===0&&m<o[0])?'10:00':'9:00';
     st.querySelector('.dot').classList.toggle('off',!isOpen);
-    st.querySelector('span').textContent=isOpen?('Открыто до '+close):('Закрыто · откроемся в '+next);
+    st.querySelector('span').textContent='Главная 67/8: '+(isOpen?('открыто до '+close):('закрыто, откроемся в '+next));
   }
 
   // Появление блоков

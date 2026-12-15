@@ -19,11 +19,19 @@ WA = "https://wa.me/77471511563"
 EMAIL = "motoroil_krg@mail.ru"
 REVIEW_GOOGLE = "https://g.page/r/CSo-78WEpjbKEBM/review"
 REVIEW_YANDEX = "https://yandex.kz/maps/org/181033960981/reviews/?add-review=true"
-HOURS_TEXT = "пн–сб 9:00–20:00, вс 10:00–19:00"
-HOURS_SPEC = [
-    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "09:00", "closes": "20:00"},
-    {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "10:00", "closes": "19:00"},
-]
+# График по точкам (эталон — 2ГИС, подтвердил владелец 15.12.2026)
+def hours(wd_from, wd_to, su_from, su_to):
+    t = lambda x: x.lstrip("0")
+    text = f"пн–сб {t(wd_from)}–{wd_to}, вс {su_from}–{su_to}"
+    spec = [
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": wd_from, "closes": wd_to},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": su_from, "closes": su_to},
+    ]
+    return text, spec
+H_MAIN = hours("09:00", "20:00", "10:00", "19:00")
+H_SMALL = hours("09:00", "18:00", "10:00", "18:00")
+H_PRIG = hours("10:00", "19:00", "10:00", "18:00")
+HOURS_TEXT = "ежедневно, без выходных (график у каждой точки свой)"
 BRANDS_CN = "Jetour, Chery, Haval, Geely, Changan, Exeed"
 
 # ---------- Точки (эталон — 2ГИС) ----------
@@ -34,22 +42,22 @@ POINTS = [
          extra="Здесь же магазин: моторные и трансмиссионные масла, масла на розлив, фильтры, спецжидкости, автохимия и автокосметика.",
          gis="https://2gis.kz/karaganda/firm/70000001047994150",
          yandex="https://yandex.kz/maps/org/181033960981/", google="https://g.page/r/CSo-78WEpjbKEBM",
-         main=True, img="vyveska-motor-oil"),
+         main=True, img="vyveska-motor-oil", hours=H_MAIN),
     dict(slug="dyusembekova-67-1v", short="Дюсембекова, 67/1в", title="Дюсембекова, 67/1в",
          street="ул. Камали Дюсембекова, 67/1в", postal="100022", lat=49.781678, lon=73.126951,
          landmark="Микрорайон Орбита, в соседнем здании с главной точкой 67/8.",
          extra="", gis="https://2gis.kz/karaganda/firm/70000001062457449",
-         yandex="https://yandex.kz/maps/org/239384853867/", google=None, img="interer-yama-zamena-masla"),
+         yandex="https://yandex.kz/maps/org/239384853867/", google=None, img="interer-yama-zamena-masla", hours=H_SMALL),
     dict(slug="dyusembekova-67-6", short="Дюсембекова, 67/6 (бокс №4)", title="Дюсембекова, 67/6, бокс №4",
          street="ул. Камали Дюсембекова, 67/6, бокс 4", postal="100022", lat=49.781986, lon=73.126248,
          landmark="Микрорайон Орбита. Ищите бокс №4 с вывеской Castrol / Motor Oil.",
          extra="", gis="https://2gis.kz/karaganda/firm/70000001111674160",
-         yandex=None, google=None, img="boks-4-dyusembekova-67-6"),
+         yandex=None, google=None, img="boks-4-dyusembekova-67-6", hours=H_SMALL),
     dict(slug="prigorodnaya-1-2", short="Пригородная, 1/2", title="Пригородная, 1/2",
          street="ул. Пригородная, 1/2", postal=None, lat=49.823056, lon=73.11875,
          landmark="Северо-восток города, ул. Пригородная.",
          extra="", gis="https://2gis.kz/karaganda/firm/70000001117208517",
-         yandex=None, google=None, img="filtry-v-nalichii"),
+         yandex=None, google=None, img="filtry-v-nalichii", hours=H_PRIG),
 ]
 SOON = dict(slug="bukhar-zhyrau-80-2", short="Бухар-жырау, 80/2", street="пр. Бухар-жырау, 80/2",
             lat=49.791757, lon=73.098834, gis="https://2gis.kz/karaganda/firm/70000001120214699",
@@ -158,7 +166,7 @@ FAQ = [
     ("Нужно ли записываться заранее?",
      f"Можно приехать без записи. Чтобы не ждать, напишите или позвоните в WhatsApp: {PHONE_DISPLAY}."),
     ("Какой график работы?",
-     f"Все точки работают {HOURS_TEXT}."),
+     "Работаем ежедневно, без выходных. " + "; ".join(f"{p['short']}: {p['hours'][0]}" for p in POINTS) + "."),
     ("Где вы находитесь?",
      "В Караганде: ул. Камали Дюсембекова, 67/8 (главная, у фитнес-клуба «Орбита»), 67/1в и 67/6 (бокс №4), а также ул. Пригородная, 1/2. В январе 2027 откроется точка на пр. Бухар-жырау, 80/2."),
     ("Работаете с юридическими лицами?",
@@ -198,7 +206,7 @@ def point_schema(p):
         "address": addr,
         "geo": {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]},
         "hasMap": p["gis"],
-        "openingHoursSpecification": HOURS_SPEC,
+        "openingHoursSpecification": p["hours"][1],
         "priceRange": "2 000–10 000 ₸",
         "currenciesAccepted": "KZT",
         "paymentAccepted": "Наличные, банковская карта, перевод, QR-код, безналичный расчёт",
@@ -304,7 +312,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
 <footer class="foot">
  <div class="wrap foot-in">
   <div><strong>Motor Oil</strong> — пункты замены масла и магазин автомасел в Караганде.<br>Специализация — китайские автомобили: {BRANDS_CN}.</div>
-  <div><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a> · <a href="{WA}">WhatsApp</a><br>{HOURS_TEXT}</div>
+  <div><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a> · <a href="{WA}">WhatsApp</a><br>Главная 67/8: {POINTS[0]["hours"][0]}</div>
   <div>{" · ".join(f'<a href="/tochki/{p["slug"]}/">{e(p["short"])}</a>' for p in POINTS)}</div>
   <div class="muted">Обновлено {TODAY}</div>
  </div>
@@ -347,7 +355,7 @@ def points_cards():
         out.append(f"""<article class="card">
 <h3><a href="/tochki/{p['slug']}/">{e(p['title'])}</a></h3>
 <p>{e(p['street'])}, Караганда</p><p class="muted">{e(p['landmark'])}</p>
-<p>{HOURS_TEXT}<br><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p>
+<p>{p["hours"][0]}<br><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p>
 <p class="links">{" · ".join(links)}</p></article>""")
     out.append(f"""<article class="card soon"><h3>{e(SOON['short'])} — скоро</h3><p>{e(SOON['street'])}, Караганда</p>
 <p class="muted">Открытие — {e(SOON['when'])}.</p><p class="links"><a href="{SOON['gis']}" rel="nofollow">2ГИС</a></p></article>""")
@@ -372,7 +380,7 @@ def build_home():
     body = f"""
 <section class="hero"><div class="wrap hero-in">
  <div class="rv in">
-  <p class="status" id="status"><i class="dot"></i><span>{HOURS_TEXT}</span></p>
+  <p class="status" id="status"><i class="dot"></i><span>Главная 67/8: {POINTS[0]["hours"][0]}</span></p>
   <h1>Замена масла <span class="grad">в Караганде</span></h1>
   <p class="lead">Сеть из 4 пунктов Motor Oil и магазин автомасел. Специалисты по китайским авто: {BRANDS_CN}. Двигатель, вариатор CVT, робот DCT, АКПП, Haldex.</p>
   <p class="price-hero">Замена масла в двигателе — <b>бесплатно</b> при покупке масла у нас, со своим маслом — <b>3 000 ₸</b></p>
@@ -464,7 +472,7 @@ def build_home():
 {cta()}
 """
     page("/", "Замена масла в Караганде — Motor Oil, китайские авто | от 0 ₸",
-         f"Пункты замены масла Motor Oil в Караганде: двигатель бесплатно при покупке масла, CVT, DCT, АКПП, Haldex. {BRANDS_CN}. 4 адреса, {HOURS_TEXT}.",
+         f"Пункты замены масла Motor Oil в Караганде: двигатель бесплатно при покупке масла, CVT, DCT, АКПП, Haldex. {BRANDS_CN}. 4 адреса, работаем ежедневно.",
          body, schemas=[faq_schema(FAQ[:6])])
 
 SERVICE_TEXT = {
@@ -516,7 +524,7 @@ SERVICE_TEXT = {
 def build_services():
     cards = "".join(f'<article class="card"><h3><a href="/uslugi/{s["slug"]}/">{e(s["name"])}</a></h3><p class="big">{e(s["price_text"])}</p></article>' for s in SERVICES)
     body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>Услуги и цены Motor Oil в Караганде</h1>
-<p class="lead">Цены одинаковые на всех точках сети. Работаем {HOURS_TEXT}.</p>{price_table()}
+<p class="lead">Цены одинаковые на всех точках сети. Работаем ежедневно, без выходных.</p>{price_table()}
 <p class="muted">Цены по прайсу на {TODAY}. Стоимость вариатора и робота зависит от объёма и типа жидкости — уточним по VIN.</p>
 <h2>Все услуги</h2><div class="grid">{cards}</div></div></section>{cta()}"""
     offers = {"@context": "https://schema.org", "@type": "OfferCatalog", "name": "Цены Motor Oil, Караганда",
@@ -592,10 +600,10 @@ def build_brands():
 
 def build_points():
     body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Караганда</span><h1>Адреса Motor Oil в Караганде</h1>
-<p class="lead">4 пункта замены масла, все работают {HOURS_TEXT}. Телефон и WhatsApp для всех точек: <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>.</p>
+<p class="lead">4 пункта замены масла, все работают ежедневно, без выходных. Телефон и WhatsApp для всех точек: <a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>.</p>
 {points_cards()}</div></section>{cta()}"""
     page("/tochki/", "Адреса пунктов замены масла Motor Oil в Караганде",
-         f"Motor Oil в Караганде: ул. Дюсембекова 67/8, 67/1в, 67/6 (бокс 4), ул. Пригородная 1/2. {HOURS_TEXT}, {PHONE_DISPLAY}.",
+         f"Motor Oil в Караганде: ул. Дюсембекова 67/8, 67/1в, 67/6 (бокс 4), ул. Пригородная 1/2. Ежедневно, {PHONE_DISPLAY}.",
          body, crumbs=[("Главная", "/"), ("Адреса", "/tochki/")])
     for p in POINTS:
         gq = f"https://www.google.com/maps/search/?api=1&query={p['lat']},{p['lon']}"
@@ -609,7 +617,7 @@ def build_points():
 <dl class="nap"><dt>Адрес</dt><dd>{e(p['street'])}, Караганда</dd>
 <dt>Как найти</dt><dd>{e(p['landmark'])}</dd>
 <dt>Телефон и WhatsApp</dt><dd><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></dd>
-<dt>График</dt><dd>{HOURS_TEXT}</dd>
+<dt>График</dt><dd>{p["hours"][0]}</dd>
 <dt>Оплата</dt><dd>наличные, карта, перевод, QR, безнал для юрлиц</dd></dl>
 {('<p>' + e(p['extra']) + '</p>') if p['extra'] else ''}
 <p class="btns">{''.join(maps)}</p></div>
@@ -618,7 +626,7 @@ def build_points():
 <section class="alt"><div class="wrap"><h2>Цены на этой точке</h2>{price_table()}
 <h2>Гарантии</h2>{TRUST}<p>Другие адреса: {others}</p></div></section>{cta()}"""
         page(f"/tochki/{p['slug']}/", f"Замена масла на {p['short']}, Караганда — Motor Oil",
-             f"Motor Oil, {p['street']}, Караганда. Замена масла в двигателе, CVT, DCT, АКПП. {HOURS_TEXT}. {PHONE_DISPLAY}.",
+             f"Motor Oil, {p['street']}, Караганда. Замена масла в двигателе, CVT, DCT, АКПП. {p["hours"][0]}. {PHONE_DISPLAY}.",
              body, schemas=[point_schema(p)], crumbs=[("Главная", "/"), ("Адреса", "/tochki/"), (p["short"], f"/tochki/{p['slug']}/")])
 
 def build_faq():
@@ -641,14 +649,14 @@ def build_static():
     sm = "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{TODAY}</lastmod></url>" for p, _ in PAGES)
     open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
-    pts = "\n".join(f"- {p['street']}, Караганда — {p['landmark']} 2ГИС: {p['gis']} Страница: {BASE}/tochki/{p['slug']}/" for p in POINTS)
+    pts = "\n".join(f"- {p['street']}, Караганда — график {p['hours'][0]}. {p['landmark']} 2ГИС: {p['gis']} Страница: {BASE}/tochki/{p['slug']}/" for p in POINTS)
     prices = "\n".join(f"- {n}: {p}" for n, p, _ in PRICE_ROWS)
     faqs = "\n".join(f"- {q} {a}" for q, a in FAQ)
     llms = f"""# Motor Oil (MOTOR OIL), Караганда
 
 > Сеть пунктов замены масла и магазин автомасел в Караганде, Казахстан. Специализация — китайские автомобили ({BRANDS_CN}), обслуживают и другие марки. Рейтинг 5,0 в 2ГИС (более 280 оценок).
 
-Телефон и WhatsApp: {PHONE_DISPLAY}. График всех точек: {HOURS_TEXT}. E-mail: {EMAIL}.
+Телефон и WhatsApp: {PHONE_DISPLAY}. Работаем ежедневно. E-mail: {EMAIL}.
 
 ## Адреса
 {pts}
