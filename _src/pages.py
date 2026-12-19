@@ -185,7 +185,7 @@ def rating_block():
 
 
 def cta_band(title="Узнайте точную стоимость для вашего автомобиля", qs=""):
-    return f"""<section class="cta"><div class="wrap cta-in rv">
+    return f"""<section class="cta">{gear_single("cta-gear", 22, 70)}<div class="wrap cta-in rv">
  <div><p class="kicker">Связь с администратором</p><h2>{e(title)}</h2><p>Назовите марку, модель и год или пришлите VIN — подберём масло и назовём стоимость.</p></div>
  <div class="cta-b">{call_btn("btn btn-y btn-lg", "cta", "Позвонить")}{wa_btn("btn btn-wa btn-lg", "cta")}{calc_btn("btn btn-ghost-d btn-lg", qs, "cta")}</div>
 </div></section>"""
@@ -271,6 +271,52 @@ EQUIP = [
 ]
 
 
+
+import math as _m
+
+def gear_path(teeth, r_pitch, depth=None, hole=0):
+    depth = depth or r_pitch * 0.14
+    ro, ri = r_pitch + depth * .5, r_pitch - depth * .6
+    pts, step = [], 2 * _m.pi / teeth
+    for i in range(teeth):
+        a = i * step
+        for da, r in ((-.27, ri), (-.17, ro), (.17, ro), (.27, ri)):
+            pts.append((r * _m.cos(a + da * step * 1.6), r * _m.sin(a + da * step * 1.6)))
+    d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + "Z"
+    if hole:
+        d += f"M{hole} 0A{hole} {hole} 0 1 0 {-hole} 0A{hole} {hole} 0 1 0 {hole} 0Z"
+    return d
+
+
+def gear(cx, cy, teeth, m, cls, dur, rev, phase=0, spokes=5):
+    r = teeth * m / 2
+    sp = "".join(f'<path d="M{r*.28*_m.cos(2*_m.pi*k/spokes):.1f} {r*.28*_m.sin(2*_m.pi*k/spokes):.1f}L{r*.72*_m.cos(2*_m.pi*k/spokes):.1f} {r*.72*_m.sin(2*_m.pi*k/spokes):.1f}"/>' for k in range(spokes))
+    return (f'<g transform="translate({cx:.1f} {cy:.1f}) rotate({phase:.2f})"><g class="gear {cls}" style="--d:{dur:.2f}s;--dir:{"reverse" if rev else "normal"}">'
+            f'<path d="{gear_path(teeth, r)}"/><circle r="{r*.78:.1f}"/><circle r="{r*.24:.1f}"/>{sp}<circle class="hub" r="{r*.1:.1f}"/></g></g>')
+
+
+def gear_single(cls, teeth=24, dur=60, rev=False):
+    return f'<svg class="{cls}" viewBox="-130 -130 260 260" aria-hidden="true">{gear(0, 0, teeth, 9, "g-a", dur, rev)}</svg>'
+
+
+def gears_svg():
+    m = 9.0
+    A = (300, 360, 34); base = 46.0
+    out = [gear(A[0], A[1], A[2], m, "g-a", base, False)]
+    def mesh(parent, teeth, ang, cls, rev):
+        px, py, pt, pphase = parent
+        d = (pt + teeth) * m / 2
+        cx, cy = px + d * _m.cos(_m.radians(ang)), py + d * _m.sin(_m.radians(ang))
+        ratio = pt / teeth
+        phase = -ratio * pphase + ang * (1 + ratio) + 180 / teeth
+        out.append(gear(cx, cy, teeth, m, cls, base * teeth / A[2], rev, phase))
+        return (cx, cy, teeth, phase)
+    a = (A[0], A[1], A[2], 0)
+    b = mesh(a, 18, -35, "g-b", True)
+    mesh(b, 12, -80, "g-c", False)
+    mesh(a, 14, 150, "g-d", True)
+    return f'<svg class="gears" viewBox="0 0 640 640" aria-hidden="true">{"".join(out)}</svg>'
+
 # ================= Страницы =================
 def build_home():
     p0 = POINTS[0]
@@ -295,7 +341,10 @@ def build_home():
    <div class="hero-s">{status_el(p0, "status status-d")}<span class="hero-wa">или {wa_btn("lnk-wa", "hero", None, "напишите в WhatsApp")}</span></div>
   </div>
   <div class="hero-m">
-   <div class="frame">{pic("boks-prigorodnaya-yama", "Бокс Motor Oil: смотровая яма и магазин автомасел", "frame-img", eager=True, sizes="(min-width: 960px) 40vw, 92vw")}
+   <div class="stage" id="stage">
+    {gears_svg()}
+    <svg class="drop-fb" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="dg" cx="38%" cy="58%" r="70%"><stop offset="0" stop-color="#ffd76a"/><stop offset=".45" stop-color="#d98b07"/><stop offset="1" stop-color="#3a2203"/></radialGradient></defs><path d="M100 18c34 52 62 92 62 132a62 62 0 0 1-124 0c0-40 28-80 62-132z" fill="url(#dg)"/><ellipse cx="78" cy="140" rx="12" ry="26" fill="#fff" opacity=".35"/></svg>
+    <canvas id="oil" aria-hidden="true"></canvas>
     <span class="hud hud-1 mono">{icon("vin")}Подбор по VIN</span>
     <span class="hud hud-2 mono">{icon("video")}Видеофиксация · 30 дней</span>
     <span class="hud hud-3 mono">{icon("shield")}Допуски производителя</span>
@@ -315,14 +364,14 @@ def build_home():
  <div class="sgrid">{"".join(service_card(s) for s in key_svc)}</div>
 </div></section>
 
-<section class="sec sec-dark metal"><div class="wrap">
+<section class="sec sec-dark metal">{gear_single("bg-gear", 30, 120, True)}<div class="wrap">
  {shead("Специализация", "Китайские автомобили — наша основная экспертиза", f"Знаем, где у какой модели вариатор, а где «мокрый» робот 7DCT, и какие жидкости нужны каждой коробке. При этом обслуживаем и другие марки: {e(OTHER_BRANDS)}.", action=f'<a class="lnk lnk-d" href="/marki/">Все марки {icon("arrow")}</a>')}
  {brand_cards()}
 </div></section>
 
 <section class="sec"><div class="wrap split">
  <div>{shead("Процесс", "Как проходит обслуживание")}{steps_html()}</div>
- <div class="split-m">{pic("yama-rabota-master", "Мастер Motor Oil за работой на смотровой яме", "rounded", sizes="(min-width: 960px) 40vw, 100vw")}</div>
+ <div class="split-m">{pic("oborudovanie-zamena-atf", "Установка для замены жидкости в АКПП и бочки с маслами в Motor Oil", "rounded", sizes="(min-width: 960px) 40vw, 100vw")}</div>
 </div></section>
 
 <section class="sec sec-mist"><div class="wrap">
@@ -351,7 +400,7 @@ def build_home():
 """
     page("/", "Профессиональная замена масла в Караганде — Motor Oil | бесплатно при покупке масла",
          f"Сеть Motor Oil в Караганде: замена масла в двигателе бесплатно при покупке масла, АКПП, вариатор CVT, робот DCT, Haldex. Подбор по VIN, видео работы. Китайские авто: {BRANDS_CN}.",
-         body, schemas=[faq_schema(FAQ_ITEMS[:6])], main_cls="home", lcp="boks-prigorodnaya-yama")
+         body, schemas=[faq_schema(FAQ_ITEMS[:6])], main_cls="home")
 
 
 def page_hero(kicker, h1, lead, extra="", img=None, img_alt=""):
@@ -575,7 +624,7 @@ def build_trust():
     body = page_hero("О сервисе", "Как мы работаем",
                      "Прозрачный процесс, подбор по допускам производителя, видеофиксация и документы. Ниже — реальные фотографии наших филиалов и оборудования.",
                      f'<div class="hero-b">{call_btn("btn btn-y", "ph", "Позвонить")}{calc_btn("btn btn-ghost-d", "", "ph")}</div>',
-                     "yama-rabota-master", "Работа на смотровой яме в Motor Oil")
+                     "interer-dyusembekova-67-1v", "Бокс Motor Oil со смотровой ямой и стеллажами масел")
     body += f"""<section class="sec"><div class="wrap">{shead("Преимущества", "Почему выбирают MOTOR OIL")}{adv_strip()}</div></section>
 <section class="sec sec-mist"><div class="wrap split"><div>{shead("Процесс", "Как проходит обслуживание")}{steps_html()}</div><div class="split-m">{pic("boks-prigorodnaya-yama", "Бокс и магазин автомасел Motor Oil на Пригородной, 1/2", "rounded", sizes="(min-width: 960px) 40vw, 100vw")}</div></div></section>
 <section class="sec sec-dark metal"><div class="wrap"><div class="tiles tiles-2">

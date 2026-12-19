@@ -97,6 +97,104 @@
     els.forEach(function (el) { io.observe(el); });
   } else els.forEach(function (el) { el.classList.add('in'); });
 
+
+  /* ---------- Первый экран: 3D-масло (WebGL, raymarching), падающая капля и волна ----------
+     Рисуется только когда блок на экране и вкладка активна; на слабых устройствах снижается разрешение.
+     При prefers-reduced-motion или без WebGL остаётся статичная капля (SVG). */
+  function initOil() {
+    var stage = d.getElementById('stage'), c = d.getElementById('oil');
+    if (!stage || !c || reduce) return;
+    var gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
+    if (!gl) return;
+    var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    var fs = [
+      'precision highp float;uniform vec2 R;uniform float T;uniform vec2 M;',
+      'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
+      'float sdE(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.)/k1;}',
+      'float cyc(){return fract(T/3.4);}',
+      'float map(vec3 p){',
+      ' float u=cyc();',
+      // лужа-капля внизу: эллипсоид с медленной «дыханием» и волной от удара
+      ' vec3 q=p-vec3(0.,-.62,0.);',
+      ' float age=u<.78?u+.22:u-.78;', // время с момента удара
+      ' float rr=length(q.xz);',
+      ' float wave=.035*sin(rr*16.-age*15.)*exp(-age*4.)*smoothstep(.0,.15,age);',
+      ' float pool=sdE(q,vec3(.6+.03*sin(T*.9),.27+.02*sin(T*1.3),.6))-wave;',
+      // висящая капля у «носика» и отрыв
+      ' float g=smoothstep(0.,.5,u);',
+      ' vec3 nz=p-vec3(0.,1.18,0.);',
+      ' float spout=length(nz-vec3(0.,.25,0.))-.12;',
+      ' float fall=u>.5?(u-.5)/.28:0.;',
+      ' float y=u>.5?1.0-fall*fall*1.62:1.02-.1*g;',
+      ' float rd=u>.5?.17:.06+.11*g;',
+      ' float st=u>.5?1.+.35*clamp(fall,0.,1.):1.+.25*g;',
+      ' vec3 dp=p-vec3(0.,y,0.);dp.y/=st;',
+      ' float drop=(length(dp)-rd)*min(st,1.2);',
+      ' float top=smin(spout,drop,u>.5?.18*(1.-clamp(fall*3.,0.,1.))+.001:.22);',
+      ' if(u>.78){drop=1e3;top=smin(spout,length(nz-vec3(0.,.17,0.))-.06,.2);}',
+      // два спутника вокруг лужи — ощущение «живого» масла
+      ' vec3 s1=p-vec3(sin(T*.6)*.66,-.5+.06*sin(T*1.1),cos(T*.6)*.35);',
+      ' vec3 s2=p-vec3(cos(T*.45+2.)*.55,-.42,sin(T*.45+2.)*.4);',
+      ' float d=pool+.012*sin(q.x*5.+T*.8)*sin(q.z*4.-T*.6);',
+      ' d=smin(d,top,.22);',
+      ' return d;}',
+      'vec3 nor(vec3 p){vec2 e=vec2(.0015,0);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}',
+      'vec3 env(vec3 r){',
+      ' vec3 c=mix(vec3(.05,.055,.06),vec3(.16,.17,.19),smoothstep(-.4,.8,r.y));',
+      ' c+=vec3(1.,.93,.8)*smoothstep(.55,.95,r.y)*smoothstep(.65,.0,abs(r.x+.25))*1.6;', // софтбокс сверху
+      ' c+=vec3(1.,.76,.18)*smoothstep(.6,1.,r.x)*smoothstep(.6,-.2,abs(r.y))*1.1;', // жёлтый контровой справа
+      ' c+=vec3(.9)*smoothstep(.85,1.,-r.x)*smoothstep(.5,0.,abs(r.y-.2))*.6;',
+      ' return c;}',
+      'void main(){',
+      ' vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);',
+      ' vec3 ro=vec3(M.x*.35,.12+M.y*.15,5.1),ta=vec3(0.,.1,0.);',
+      ' vec3 f=normalize(ta-ro),rgt=normalize(cross(vec3(0,1,0),f)),up=cross(f,rgt);',
+      ' vec3 rd=normalize(f*2.3+uv.x*rgt+uv.y*up);',
+      ' float t=0.,h;vec3 p;bool hit=false;',
+      ' for(int i=0;i<72;i++){p=ro+rd*t;h=map(p);if(h<.0012){hit=true;break;}t+=h*.9;if(t>8.)break;}',
+      ' if(!hit){gl_FragColor=vec4(0.);return;}',
+      ' vec3 n=nor(p),rf=reflect(rd,n);',
+      ' float fr=.04+.96*pow(1.-max(dot(n,-rd),0.),5.);',
+      ' float th=pow(max(dot(n,-rd),0.),1.6);', // «толщина» — свет сквозь масло в центре
+      ' vec3 deep=vec3(.11,.05,.008),amber=vec3(1.,.62,.09);',
+      ' vec3 body=mix(deep,amber*.95,th*.85)+amber*.25*pow(max(dot(n,normalize(vec3(.3,-1.,.2))),0.),2.);',
+      ' vec3 col=mix(body,env(rf),fr*.9)+vec3(1.,.95,.85)*pow(max(dot(rf,normalize(vec3(-.25,.9,.35))),0.),90.)*2.2;',
+      ' col=col/(1.+col*.25);',
+      ' gl_FragColor=vec4(col,1.);}'
+    ].join('\n');
+    function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(o)); return null; } return o; }
+    var v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs); if (!v || !f) return;
+    var pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var uR = gl.getUniformLocation(pr, 'R'), uT = gl.getUniformLocation(pr, 'T'), uM = gl.getUniformLocation(pr, 'M');
+    var q = Math.min(w.devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5), mx = 0, my = 0, tx = 0, ty = 0;
+    function size() { var r = c.getBoundingClientRect(); c.width = Math.max(1, Math.round(r.width * q)); c.height = Math.max(1, Math.round(r.height * q)); gl.viewport(0, 0, c.width, c.height); }
+    size(); addEventListener('resize', size);
+    stage.addEventListener('pointermove', function (e) { var r = stage.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = -((e.clientY - r.top) / r.height - .5) * 2; }, { passive: true });
+    stage.addEventListener('pointerleave', function () { tx = 0; ty = 0; });
+    var visible = true, t0 = performance.now(), last = t0, slow = 0, raf = 0;
+    if ('IntersectionObserver' in w) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }).observe(stage);
+    function frame(now) {
+      raf = 0; if (!visible || d.hidden) return;
+      var dt = now - last; last = now; if (dt > 40) slow++; else slow = Math.max(0, slow - 1);
+      if (slow > 30 && q > .55) { q *= .8; size(); slow = 0; }
+      mx += (tx - mx) * .06; my += (ty - my) * .06;
+      gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, (now - t0) / 1000); gl.uniform2f(uM, mx, my);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      raf = requestAnimationFrame(frame);
+    }
+    d.addEventListener('visibilitychange', function () { if (!d.hidden && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
+    raf = requestAnimationFrame(function (n) { stage.classList.add('gl-on'); frame(n); });
+  }
+  // запускаем после загрузки страницы, чтобы компиляция шейдера не мешала первому показу
+  if (d.getElementById('stage')) {
+    var startOil = function () { (w.requestIdleCallback || setTimeout)(initOil, { timeout: 1200 }); };
+    if (d.readyState === 'complete') startOil(); else w.addEventListener('load', startOil);
+  }
+
   /* ---------- Интерактивная карта (загружается по кнопке) ---------- */
   d.querySelectorAll('.netmap-load').forEach(function (b) {
     b.addEventListener('click', function () {
