@@ -1,0 +1,136 @@
+{
+ "city": "Караганда",
+ "points": [
+  {
+   "slug": "dyusembekova-67-8",
+   "status": "open",
+   "short": "Дюсембекова, 67/8",
+   "title": "Дюсембекова, 67/8",
+   "badge": "Главный филиал",
+   "street": "ул. Камали Дюсембекова, 67/8",
+   "postal": "100022",
+   "lat": 49.781532,
+   "lon": 73.127417,
+   "district": "мкр. Орбита",
+   "landmark": "Микрорайон Орбита, рядом с фитнес-клубом «Орбита». Главная точка сети: замена масла и магазин автомасел.",
+   "extra": "Здесь же магазин: моторные и трансмиссионные масла, масла на розлив, фильтры, спецжидкости, автохимия и автокосметика.",
+   "hours": {
+    "mon_sat": [
+     "09:00",
+     "20:00"
+    ],
+    "sun": [
+     "10:00",
+     "19:00"
+    ]
+   },
+   "shop": true,
+   "main": true,
+   "gis": "https://2gis.kz/karaganda/firm/70000001047994150",
+   "yandex": "https://yandex.kz/maps/org/181033960981/",
+   "google": "https://g.page/r/CSo-78WEpjbKEBM",
+   "img": "vyveska-dyusembekova-67-8",
+   "img_alt": "Вывеска Motor Oil на ул. Дюсембекова, 67/8",
+   "services": "all"
+  },
+  {
+   "slug": "dyusembekova-67-1v",
+   "status": "open",
+   "short": "Дюсембекова, 67/1в",
+   "title": "Дюсембекова, 67/1в",
+   "street": "ул. Камали Дюсембекова, 67/1в",
+   "postal": "100022",
+   "lat": 49.781678,
+   "lon": 73.126951,
+   "district": "мкр. Орбита",
+   "landmark": "Микрорайон Орбита, в соседнем здании с главной точкой 67/8.",
+   "extra": "",
+   "hours": {
+    "mon_sat": [
+     "09:00",
+     "18:00"
+    ],
+    "sun": [
+     "10:00",
+     "18:00"
+    ]
+   },
+   "gis": "https://2gis.kz/karaganda/firm/70000001062457449",
+   "yandex": "https://yandex.kz/maps/org/239384853867/",
+   "google": null,
+   "img": "interer-dyusembekova-67-1v",
+   "img_alt": "Смотровая яма и стеллажи с маслами, Motor Oil на Дюсембекова, 67/1в",
+   "services": "all"
+  },
+  {
+   "slug": "dyusembekova-67-6",
+   "status": "open",
+   "short": "Дюсембекова, 67/6, бокс №4",
+   "title": "Дюсембекова, 67/6, бокс №4",
+   "street": "ул. Камали Дюсембекова, 67/6, бокс 4",
+   "postal": "100022",
+   "lat": 49.781986,
+   "lon": 73.126248,
+   "district": "мкр. Орбита",
+   "landmark": "Микрорайон Орбита. Ищите бокс №4 с вывеской Castrol / Motor Oil.",
+   "extra": "",
+   "hours": {
+    "mon_sat": [
+     "09:00",
+     "18:00"
+    ],
+    "sun": [
+     "10:00",
+     "18:00"
+    ]
+   },
+   "gis": "https://2gis.kz/karaganda/firm/70000001111674160",
+   "yandex": null,
+   "google": null,
+   "img": "fasad-dyusembekova-67-6",
+   "img_alt": "Бокс №4 Motor Oil на ул. Дюсембекова, 67/6",
+   "services": "all"
+  },
+  {
+   "slug": "prigorodnaya-1-2",
+   "status": "open",
+   "short": "Пригородная, 1/2",
+   "title": "Пригородная, 1/2",
+   "street": "ул. Пригородная, 1/2",
+   "postal": null,
+   "lat": 49.823056,
+   "lon": 73.11875,
+   "district": "северо-восток города",
+   "landmark": "Северо-восток города, ул. Пригородная.",
+   "extra": "",
+   "hours": {
+    "mon_sat": [
+     "10:00",
+     "19:00"
+    ],
+    "sun": [
+     "10:00",
+     "18:00"
+    ]
+   },
+   "gis": "https://2gis.kz/karaganda/firm/70000001117208517",
+   "yandex": null,
+   "google": null,
+   "img": "fasad-prigorodnaya-1-2",
+   "img_alt": "Здание Motor Oil на ул. Пригородная, 1/2",
+   "img2": "boks-prigorodnaya-yama",
+   "services": "all"
+  },
+  {
+   "slug": "bukhar-zhyrau-80-2",
+   "status": "soon",
+   "short": "Бухар-жырау, 80/2",
+   "title": "Бухар-жырау, 80/2",
+   "street": "пр. Бухар-жырау, 80/2",
+   "lat": 49.791757,
+   "lon": 73.098834,
+   "gis": "https://2gis.kz/karaganda/firm/70000001120214699",
+   "soon_text": "Открытие ориентировочно в середине января 2027"
+  }
+ ]
+}

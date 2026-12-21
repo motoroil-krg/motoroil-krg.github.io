@@ -1,0 +1,311 @@
+{
+ "other_page": "/marki/drugie-marki/",
+ "brands": [
+  {
+   "slug": "chery",
+   "name": "Chery",
+   "tip": "У Chery с мотором 1.5T часто стоит вариатор, а у 1.6T и 2.0T — «мокрый» робот 7DCT. Это разные жидкости, поэтому коробку определяем по VIN до начала работы.",
+   "models": [
+    {
+     "name": "Tiggo 2 Pro",
+     "spec": "1.5, вариатор CVT",
+     "body": "crossover",
+     "id": "tiggo-2-pro"
+    },
+    {
+     "name": "Tiggo 4 Pro",
+     "spec": "1.5 / 1.5T, вариатор CVT",
+     "body": "crossover",
+     "id": "tiggo-4-pro"
+    },
+    {
+     "name": "Tiggo 7 Pro, Tiggo 7 Pro Max",
+     "spec": "1.5T с вариатором CVT, 1.6T с роботом 7DCT",
+     "body": "crossover",
+     "id": "tiggo-7-pro"
+    },
+    {
+     "name": "Tiggo 8 Pro, Tiggo 8 Pro Max",
+     "spec": "1.6T / 2.0T, робот 7DCT",
+     "body": "crossover",
+     "id": "tiggo-8-pro"
+    },
+    {
+     "name": "Arrizo 8",
+     "spec": "1.6T, робот 7DCT",
+     "body": "sedan",
+     "id": "arrizo-8"
+    }
+   ],
+   "group": "cn",
+   "page": true
+  },
+  {
+   "slug": "jetour",
+   "name": "Jetour",
+   "tip": "Jetour построены на агрегатах Chery, поэтому регламент похож. На полноприводном Traveller есть ещё масло в редукторах и муфте подключения задней оси.",
+   "models": [
+    {
+     "name": "X70, X70 Plus",
+     "spec": "1.5T / 1.6T, робот DCT",
+     "body": "crossover",
+     "id": "x70"
+    },
+    {
+     "name": "X90 Plus",
+     "spec": "1.6T / 2.0T, робот 7DCT",
+     "body": "crossover",
+     "id": "x90-plus"
+    },
+    {
+     "name": "Dashing",
+     "spec": "1.5T / 1.6T, робот 7DCT",
+     "body": "crossover",
+     "id": "dashing"
+    },
+    {
+     "name": "Traveller (T2)",
+     "spec": "2.0T, робот 7DCT, есть полноприводные версии",
+     "body": "suv",
+     "id": "traveller-t2"
+    }
+   ],
+   "group": "cn",
+   "page": true
+  },
+  {
+   "slug": "haval",
+   "name": "Haval",
+   "tip": "Почти все Haval у нас — с «мокрым» роботом 7DCT. При езде в пробках и зимой масло в нём стареет быстрее, поэтому интервал лучше не растягивать.",
+   "models": [
+    {
+     "name": "Jolion",
+     "spec": "1.5T, робот 7DCT",
+     "body": "crossover",
+     "id": "jolion"
+    },
+    {
+     "name": "H6",
+     "spec": "1.5T / 2.0T, робот 7DCT",
+     "body": "crossover",
+     "id": "h6"
+    },
+    {
+     "name": "F7, F7x",
+     "spec": "1.5T / 2.0T, робот 7DCT",
+     "body": "crossover",
+     "id": "f7"
+    },
+    {
+     "name": "Dargo",
+     "spec": "2.0T, робот 7DCT, есть полный привод",
+     "body": "crossover",
+     "id": "dargo"
+    },
+    {
+     "name": "H9",
+     "spec": "2.0T, автомат 8AT, полный привод",
+     "body": "suv",
+     "id": "h9"
+    }
+   ],
+   "group": "cn",
+   "page": true
+  },
+  {
+   "slug": "geely",
+   "name": "Geely",
+   "tip": "На Monjaro и Tugella классический автомат и муфта полного привода, на Coolray и Atlas Pro — робот 7DCT. Подбираем жидкость под конкретную коробку.",
+   "models": [
+    {
+     "name": "Coolray",
+     "spec": "1.5T, робот 7DCT",
+     "body": "crossover",
+     "id": "coolray"
+    },
+    {
+     "name": "Atlas Pro",
+     "spec": "1.5T, робот 7DCT",
+     "body": "crossover",
+     "id": "atlas-pro"
+    },
+    {
+     "name": "Monjaro",
+     "spec": "2.0T, автомат 8AT, есть полный привод",
+     "body": "crossover",
+     "id": "monjaro"
+    },
+    {
+     "name": "Tugella",
+     "spec": "2.0T, автомат 8AT, полный привод",
+     "body": "crossover",
+     "id": "tugella"
+    },
+    {
+     "name": "Emgrand",
+     "spec": "1.5, вариатор CVT",
+     "body": "sedan",
+     "id": "emgrand"
+    }
+   ],
+   "group": "cn",
+   "page": true
+  },
+  {
+   "slug": "changan",
+   "name": "Changan",
+   "tip": "У Changan в одной модели может стоять как робот, так и классический автомат — зависит от года и мотора. Уточняем по VIN или по документам.",
+   "models": [
+    {
+     "name": "CS35 Plus",
+     "spec": "1.4T с роботом 7DCT или 1.6 с автоматом",
+     "body": "crossover",
+     "id": "cs35-plus"
+    },
+    {
+     "name": "CS55 Plus",
+     "spec": "1.5T, робот 7DCT",
+     "body": "crossover",
+     "id": "cs55-plus"
+    },
+    {
+     "name": "CS75 Plus",
+     "spec": "1.5T / 2.0T, автомат",
+     "body": "crossover",
+     "id": "cs75-plus"
+    },
+    {
+     "name": "UNI-K",
+     "spec": "2.0T, автомат 8AT, есть полный привод",
+     "body": "crossover",
+     "id": "uni-k"
+    },
+    {
+     "name": "UNI-V",
+     "spec": "1.5T, робот 7DCT",
+     "body": "crossover",
+     "id": "uni-v"
+    }
+   ],
+   "group": "cn",
+   "page": true
+  },
+  {
+   "slug": "exeed",
+   "name": "Exeed",
+   "tip": "Exeed — премиальная линейка Chery, на гарантии у дилера. Мы даём документы и делаем запись в электронной сервисной книжке, чтобы обслуживание у нас подтверждалось.",
+   "models": [
+    {
+     "name": "LX",
+     "spec": "1.5T с вариатором CVT, 1.6T с роботом 7DCT",
+     "body": "crossover",
+     "id": "lx"
+    },
+    {
+     "name": "TXL",
+     "spec": "1.6T / 2.0T, робот 7DCT",
+     "body": "crossover",
+     "id": "txl"
+    },
+    {
+     "name": "VX",
+     "spec": "2.0T, робот 7DCT",
+     "body": "crossover",
+     "id": "vx"
+    },
+    {
+     "name": "RX",
+     "spec": "2.0T, робот 7DCT",
+     "body": "crossover",
+     "id": "rx"
+    }
+   ],
+   "group": "cn",
+   "page": true
+  },
+  {
+   "slug": "toyota",
+   "name": "Toyota",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "lexus",
+   "name": "Lexus",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "hyundai",
+   "name": "Hyundai",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "kia",
+   "name": "Kia",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "volkswagen",
+   "name": "Volkswagen",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "skoda",
+   "name": "Skoda",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "audi",
+   "name": "Audi",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "nissan",
+   "name": "Nissan",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "mitsubishi",
+   "name": "Mitsubishi",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "subaru",
+   "name": "Subaru",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "chevrolet",
+   "name": "Chevrolet",
+   "group": "other",
+   "page": false,
+   "models": []
+  },
+  {
+   "slug": "lada",
+   "name": "Lada",
+   "group": "other",
+   "page": false,
+   "models": []
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "base_url": "https://motoroil-krg.github.io",
+ "brand_name": "Motor Oil",
+ "brand_display": "MOTOR OIL",
+ "phone_display": "+7 747 151 15 63",
+ "phone_tel": "+77471511563",
+ "whatsapp": "77471511563",
+ "email": "motoroil_krg@mail.ru",
+ "instagram": "https://www.instagram.com/motoroil_krg/",
+ "timezone_offset_hours": 5,
+ "reviews": {
+  "google": "https://g.page/r/CSo-78WEpjbKEBM/review",
+  "yandex": "https://yandex.kz/maps/org/181033960981/reviews/?add-review=true",
+  "gis": "https://2gis.kz/karaganda/firm/70000001047994150/tab/reviews"
+ },
+ "rating": {
+  "source": "2ГИС",
+  "value": "5,0",
+  "count_text": "280+ оценок",
+  "point": "dyusembekova-67-8",
+  "checked": "2026-12-08"
+ },
+ "analytics": {
+  "ga4_id": "",
+  "yandex_metrika_id": "",
+  "gsc_verification_file": "google2b9ef115eae9ae14.html",
+  "bing_msvalidate": "A5C91429208600CE5E65E26221DB3336"
+ },
+ "noindex": false
+}
