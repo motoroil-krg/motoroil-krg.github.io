@@ -118,7 +118,7 @@ def analytics_head():
 
 
 def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg", main_cls="", lead_dark=False, lcp=None):
-    preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="/img/{lcp}-640.webp 640w, /img/{lcp}.webp 1100w" imagesizes="(min-width: 960px) 40vw, 92vw" fetchpriority="high">' if lcp else "")
+    preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="/img/{lcp}-640.webp 640w, /img/{lcp}.webp 1100w" imagesizes="100vw" fetchpriority="high">' if lcp else "")
     url = BASE + path
     sc = [org_schema(), website_schema()] if path == "/" else []
     sc += list(schemas)

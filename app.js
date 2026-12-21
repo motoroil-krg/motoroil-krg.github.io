@@ -191,9 +191,53 @@
   }
   // запускаем после загрузки страницы, чтобы компиляция шейдера не мешала первому показу
   if (d.getElementById('stage')) {
-    var startOil = function () { (w.requestIdleCallback || setTimeout)(initOil, { timeout: 1200 }); };
+    // сцена ниже первого экрана: компилируем шейдер, только когда до неё доскроллили
+    var startOil = function () {
+      var st = d.getElementById('stage');
+      if (!('IntersectionObserver' in w)) { (w.requestIdleCallback || setTimeout)(initOil, { timeout: 1200 }); return; }
+      var io0 = new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { io0.disconnect(); (w.requestIdleCallback || setTimeout)(initOil, { timeout: 600 }); }
+      }, { rootMargin: '0px' });
+      io0.observe(st);
+    };
     if (d.readyState === 'complete') startOil(); else w.addEventListener('load', startOil);
   }
+
+  /* ---------- Чертёж автомобиля: выбор узла ---------- */
+  var bpd = d.getElementById('bp-data');
+  if (bpd) {
+    var BP = JSON.parse(bpd.textContent), wrapBp = bpd.closest('.bp-w'), card = wrapBp.querySelector('.bp-card');
+    var setBp = function (i, user) {
+      var x = BP[i]; if (!x) return;
+      wrapBp.querySelectorAll('[data-i]').forEach(function (el) { el.classList.toggle('on', +el.getAttribute('data-i') === i); });
+      card.querySelector('.bp-l').textContent = x.l; card.querySelector('.bp-n').textContent = x.n; card.querySelector('.bp-d').textContent = x.d;
+      var pe = card.querySelector('.bp-p'); pe.textContent = x.p; var sm = d.createElement('small'); sm.textContent = x.pn; pe.appendChild(sm);
+      var cb = card.querySelector('.bp-c-btn'); cb.setAttribute('href', (MO.preview ? '../'.repeat(0) : '') + cb.getAttribute('href').replace(/service=[^&]*/, x.c.split('service=')[1] ? 'service=' + x.c.split('service=')[1] : ''));
+      var u = card.querySelector('.bp-u'); u.hidden = !x.u; if (x.u) u.setAttribute('href', u.getAttribute('href').replace(/uslugi\/[^/]+\//, x.u.replace(/^\//, '')));
+      card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+      if (user) track('blueprint_select', { service: x.c.split('service=')[1] });
+    };
+    wrapBp.addEventListener('click', function (e) { var t = e.target.closest('[data-i]'); if (t) setBp(+t.getAttribute('data-i'), true); });
+    wrapBp.addEventListener('keydown', function (e) { var t = e.target.closest('.bp-s'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setBp(+t.getAttribute('data-i'), true); } });
+  }
+
+  /* ---------- Счётчики в цифрах первого экрана ---------- */
+  if (!reduce && 'IntersectionObserver' in w) {
+    var kio = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return; kio.unobserve(en.target);
+        var el = en.target, txt = el.textContent, m = txt.match(/^(\d+)([,.]\d+)?(.*)$/); if (!m) return;
+        var end = parseFloat(m[1] + (m[2] || '').replace(',', '.')), dec = m[2] ? 1 : 0, t0 = performance.now();
+        (function step(now) { var k = Math.min((now - t0) / 900, 1), v = end * (1 - Math.pow(1 - k, 3));
+          el.textContent = (dec ? v.toFixed(1).replace('.', ',') : Math.round(v)) + m[3]; if (k < 1) requestAnimationFrame(step); })(t0);
+      });
+    }, { threshold: .6 });
+    d.querySelectorAll('.kpi b').forEach(function (b) { kio.observe(b); });
+  }
+
+  /* ---------- Параллакс фона первого экрана ---------- */
+  var par = d.querySelector('[data-parallax]');
+  if (par && !reduce) addEventListener('scroll', function () { var y = scrollY; if (y < innerHeight * 1.2) par.style.transform = 'translate3d(0,' + (y * .25).toFixed(1) + 'px,0)'; }, { passive: true });
 
   /* ---------- Интерактивная карта (загружается по кнопке) ---------- */
   d.querySelectorAll('.netmap-load').forEach(function (b) {

@@ -317,6 +317,54 @@ def gears_svg():
     mesh(a, 14, 150, "g-d", True)
     return f'<svg class="gears" viewBox="0 0 640 640" aria-hidden="true">{"".join(out)}</svg>'
 
+
+BP_SPOTS = [  # (x, y, slug услуги, подпись, x подписи, y подписи) — схема 900×380, перед машины слева
+    (170, 243, "zamena-masla-v-dvigatele", "Двигатель", 170, 214),
+    (98, 212, "gur", "ГУР", 98, 184),
+    (292, 252, "zamena-masla-v-akpp", "АКПП", 304, 230),
+    (240, 212, "zamena-tormoznoj-zhidkosti", "Тормоза", 254, 184),
+    (455, 261, "zamena-masla-v-mostah-i-razdatke", "Раздатка", 455, 236),
+    (620, 268, "zamena-masla-v-mufte-haldex", "Haldex", 612, 243),
+    (690, 294, "zamena-masla-v-mostah-i-razdatke", "Задний мост", 728, 226),
+]
+
+
+def blueprint():
+    grid = "".join(f'<path d="M{x} 0V380"/>' for x in range(0, 901, 30)) + "".join(f'<path d="M0 {y}H900"/>' for y in range(0, 381, 30))
+    spots = ""
+    for i, (x, y, slug, lab, lx, ly) in enumerate(BP_SPOTS):
+        spots += (f'<g class="bp-s{" on" if i == 0 else ""}" data-i="{i}" tabindex="0" role="button" aria-label="{e(lab)}">'
+                  f'<circle class="bp-pulse" cx="{x}" cy="{y}" r="16"/><circle class="bp-c" cx="{x}" cy="{y}" r="9"/>'
+                  f'<text x="{lx}" y="{ly}" text-anchor="middle">{e(lab)}</text></g>')
+    chips = "".join(f'<button type="button" class="bp-chip{" on" if i == 0 else ""}" data-i="{i}">{e(lab)}</button>' for i, (_, _, _, lab, _, _) in enumerate(BP_SPOTS))
+    data = []
+    for x, y, slug, lab, _, _ in BP_SPOTS:
+        s = SVC[slug]
+        data.append({"l": lab, "n": s["name"], "d": s["desc"], "p": s["card_price"], "pn": s.get("card_price_note", ""),
+                     "u": f"/uslugi/{slug}/" if s.get("page") else "", "c": f"/raschet/?service={slug}"})
+    s0 = data[0]
+    return f"""<div class="bp-w rv">
+ <div class="bp-fig"><svg class="bp" viewBox="40 150 860 232" role="img" aria-label="Схема автомобиля с узлами, которые мы обслуживаем">
+  <g class="bp-grid">{grid}</g>
+  <path class="bp-car" d="M70 270c0-26 16-40 46-46l96-18c50-44 104-70 186-70h120c52 0 92 22 134 62l70 22c34 10 50 28 50 54v24H70z"/>
+  <path class="bp-win" d="M262 206c44-36 88-54 142-54h86v54zM512 152h70c36 0 62 14 90 40l14 14H512z"/>
+  <path class="bp-shaft" d="M210 294H690M455 261v33"/>
+  <circle class="bp-wh" cx="210" cy="294" r="50"/><circle class="bp-wh" cx="690" cy="294" r="50"/>
+  <circle class="bp-hub" cx="210" cy="294" r="18"/><circle class="bp-hub" cx="690" cy="294" r="18"/>
+  <rect class="bp-part" x="120" y="222" width="100" height="42" rx="6"/><rect class="bp-part" x="250" y="236" width="80" height="30" rx="6"/>
+  <rect class="bp-part" x="425" y="250" width="60" height="22" rx="5"/>
+  <path class="bp-dim" d="M70 352H880M70 346v12M880 346v12"/><text class="bp-dimt" x="475" y="372" text-anchor="middle">ОБСЛУЖИВАЕМ ВСЕ УЗЛЫ, ГДЕ ЕСТЬ МАСЛО И ТЕХНИЧЕСКИЕ ЖИДКОСТИ</text>
+  {spots}
+ </svg>
+ <div class="bp-chips" role="group" aria-label="Узлы автомобиля">{chips}</div></div>
+ <div class="bp-card glass" aria-live="polite">
+  <p class="mono small bp-l">{e(s0["l"])}</p><h3 class="bp-n">{e(s0["n"])}</h3><p class="bp-d">{e(s0["d"])}</p>
+  <p class="bp-p">{e(s0["p"])}<small>{e(s0["pn"])}</small></p>
+  <div class="hero-b"><a class="btn btn-y bp-c-btn" href="{s0['c']}" data-ev="calc_open" data-place="blueprint">{icon("calc")}<span>Рассчитать</span></a><a class="btn btn-ghost-d bp-u" href="{s0['u']}">Подробнее</a></div>
+ </div>
+ <script type="application/json" id="bp-data">{json.dumps(data, ensure_ascii=False)}</script>
+</div>"""
+
 # ================= Страницы =================
 def build_home():
     p0 = POINTS[0]
@@ -327,12 +375,14 @@ def build_home():
     key_svc = [SVC[s] for s in ("zamena-masla-v-dvigatele", "zamena-masla-v-akpp", "zamena-masla-v-variatore-cvt",
                                  "zamena-masla-v-robote-dct-dsg", "zamena-masla-v-mostah-i-razdatke", "zamena-masla-v-mufte-haldex")]
     body = f"""
-<section class="hero">
+<section class="hero hero-cine">
+ <div class="hero-bg" data-parallax>{pic("boks-prigorodnaya-yama", "Бокс Motor Oil: смотровая яма и магазин автомасел", "", eager=True, sizes="100vw")}</div>
+ <span class="rec mono"><i></i>Видеофиксация каждой работы</span>
  <div class="wrap hero-in">
   <div class="hero-t">
    <p class="kicker kicker-y">Сеть сервисов замены масла · Караганда</p>
    <h1>Профессиональная замена масла в Караганде</h1>
-   <div class="offer"><span class="offer-ic">{icon("drop")}</span><div><b>Замена масла в двигателе бесплатно</b> при покупке масла у нас<small>Со своим маслом — 3 000 ₸. Двигатель, АКПП, вариатор, робот, полный привод.</small></div></div>
+   <div class="offer glass"><span class="offer-ic">{icon("drop")}</span><div><b>Замена масла в двигателе бесплатно</b> при покупке масла у нас<small>Со своим маслом — 3 000 ₸. Двигатель, АКПП, вариатор, робот, полный привод.</small></div></div>
    <div class="hero-b">
     {call_btn("btn btn-y btn-lg", "hero", "Позвонить")}
     {calc_btn("btn btn-ghost-d btn-lg", "", "hero")}
@@ -340,21 +390,24 @@ def build_home():
    </div>
    <div class="hero-s">{status_el(p0, "status status-d")}<span class="hero-wa">или {wa_btn("lnk-wa", "hero", None, "напишите в WhatsApp")}</span></div>
   </div>
-  <div class="hero-m">
-   <div class="stage" id="stage">
-    {gears_svg()}
-    <svg class="drop-fb" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="dg" cx="38%" cy="58%" r="70%"><stop offset="0" stop-color="#ffd76a"/><stop offset=".45" stop-color="#d98b07"/><stop offset="1" stop-color="#3a2203"/></radialGradient></defs><path d="M100 18c34 52 62 92 62 132a62 62 0 0 1-124 0c0-40 28-80 62-132z" fill="url(#dg)"/><ellipse cx="78" cy="140" rx="12" ry="26" fill="#fff" opacity=".35"/></svg>
-    <canvas id="oil" aria-hidden="true"></canvas>
-    <span class="hud hud-1 mono">{icon("vin")}Подбор по VIN</span>
-    <span class="hud hud-2 mono">{icon("video")}Видеофиксация · 30 дней</span>
-    <span class="hud hud-3 mono">{icon("shield")}Допуски производителя</span>
-   </div>
-  </div>
+</div>
  </div>
  <div class="wrap"><div class="kpis">{kpis}</div></div>
 </section>
 
-<section class="sec sec-adv"><div class="wrap">{adv_strip()}</div></section>
+<section class="sec sec-tech"><div class="wrap split tech">
+ <div class="tech-m">   <div class="stage" id="stage">
+    {gears_svg()}
+    <svg class="drop-fb" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="dg" cx="38%" cy="58%" r="70%"><stop offset="0" stop-color="#ffd76a"/><stop offset=".45" stop-color="#d98b07"/><stop offset="1" stop-color="#3a2203"/></radialGradient></defs><path d="M100 18c34 52 62 92 62 132a62 62 0 0 1-124 0c0-40 28-80 62-132z" fill="url(#dg)"/><ellipse cx="78" cy="140" rx="12" ry="26" fill="#fff" opacity=".35"/></svg>
+    <canvas id="oil" aria-hidden="true"></canvas>
+   </div></div>
+ <div>{shead("Технология", "Масло — это точность", "Каждая капля по допуску производителя. Определяем двигатель и коробку по VIN, снимаем работу на видео и выдаём документы.")}{adv_strip()}</div>
+</div></section>
+
+<section class="sec sec-bp"><div class="wrap">
+ {shead("Что обслуживаем", "Нажмите на узел автомобиля", "Двигатель, коробка, раздатка, мосты, муфта полного привода, тормоза и ГУР. Цены на работы — сразу.", action=f'<a class="lnk lnk-d" href="/uslugi/">Все услуги и прайс {icon("arrow")}</a>')}
+ {blueprint()}
+</div></section>
 
 <section class="sec sec-mist"><div class="wrap">{calc_module()}</div></section>
 
@@ -400,7 +453,7 @@ def build_home():
 """
     page("/", "Профессиональная замена масла в Караганде — Motor Oil | бесплатно при покупке масла",
          f"Сеть Motor Oil в Караганде: замена масла в двигателе бесплатно при покупке масла, АКПП, вариатор CVT, робот DCT, Haldex. Подбор по VIN, видео работы. Китайские авто: {BRANDS_CN}.",
-         body, schemas=[faq_schema(FAQ_ITEMS[:6])], main_cls="home")
+         body, schemas=[faq_schema(FAQ_ITEMS[:6])], main_cls="home", lcp="boks-prigorodnaya-yama")
 
 
 def page_hero(kicker, h1, lead, extra="", img=None, img_alt=""):
