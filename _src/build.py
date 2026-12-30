@@ -52,12 +52,12 @@ POINTS = [
          street="ул. Камали Дюсембекова, 67/6, бокс 4", postal="100022", lat=49.781986, lon=73.126248,
          landmark="Микрорайон Орбита. Ищите бокс №4 с вывеской Castrol / Motor Oil.",
          extra="", gis="https://2gis.kz/karaganda/firm/70000001111674160",
-         yandex=None, google=None, img="boks-4-dyusembekova-67-6", hours=H_SMALL),
+         yandex="https://yandex.kz/maps/org/120317920574/", google=None, img="boks-4-dyusembekova-67-6", hours=H_SMALL),
     dict(slug="prigorodnaya-1-2", short="Пригородная, 1/2", title="Пригородная, 1/2",
          street="ул. Пригородная, 1/2", postal=None, lat=49.823056, lon=73.11875,
-         landmark="Северо-восток города, ул. Пригородная.",
+         landmark="Северо-восток города, ул. Пригородная. Из наших точек эта ближе всего к Майкудуку, Пришахтинску и Новому городу.",
          extra="", gis="https://2gis.kz/karaganda/firm/70000001117208517",
-         yandex=None, google=None, img="filtry-v-nalichii", hours=H_PRIG),
+         yandex="https://yandex.kz/maps/org/88023532499/", google="https://g.page/r/Cf5da74iur7jEBM", img="filtry-v-nalichii", hours=H_PRIG),
 ]
 SOON = dict(slug="bukhar-zhyrau-80-2", short="Бухар-жырау, 80/2", street="пр. Бухар-жырау, 80/2",
             lat=49.791757, lon=73.098834, gis="https://2gis.kz/karaganda/firm/70000001120214699",
@@ -80,9 +80,14 @@ SERVICES = [
          price_text="10 000 ₸"),
     dict(slug="zamena-masla-v-mostah-i-razdatke", name="Замена масла в мостах и раздатке", short="Мосты и раздатка", price=2000, frm=False,
          price_text="2 000 ₸"),
+    dict(slug="zamena-masla-v-mkpp", name="Замена масла в МКПП", short="МКПП", price=3000, frm=False,
+         price_text="3 000 ₸"),
+    dict(slug="zamena-zhidkosti-gur", name="Замена жидкости ГУР", short="ГУР", price=3000, frm=False,
+         price_text="3 000 ₸"),
 ]
 CARD_PRICE = {"zamena-masla-v-dvigatele": "0 ₸ / 3 000 ₸", "zamena-masla-v-variatore-cvt": "от 10 000 ₸", "zamena-masla-v-robote-dct-dsg": "от 8 000 ₸",
-    "zamena-masla-v-akpp": "от 5 000 ₸", "zamena-masla-v-mufte-haldex": "10 000 ₸", "zamena-tormoznoj-zhidkosti": "10 000 ₸", "zamena-masla-v-mostah-i-razdatke": "2 000 ₸"}
+    "zamena-masla-v-akpp": "от 5 000 ₸", "zamena-masla-v-mufte-haldex": "10 000 ₸", "zamena-tormoznoj-zhidkosti": "10 000 ₸", "zamena-masla-v-mostah-i-razdatke": "2 000 ₸",
+    "zamena-masla-v-mkpp": "3 000 ₸", "zamena-zhidkosti-gur": "3 000 ₸"}
 PRICE_ROWS = [
     ("Замена масла в двигателе (со своим маслом)", "3 000 ₸", "zamena-masla-v-dvigatele"),
     ("Замена масла в двигателе при покупке масла у нас", "бесплатно", "zamena-masla-v-dvigatele"),
@@ -90,8 +95,8 @@ PRICE_ROWS = [
     ("Робот (DCT/DSG)", "от 8 000 ₸", "zamena-masla-v-robote-dct-dsg"),
     ("АКПП, частичная замена", "5 000 ₸", "zamena-masla-v-akpp"),
     ("АКПП, полная замена", "10 000 ₸", "zamena-masla-v-akpp"),
-    ("МКПП", "3 000 ₸", None),
-    ("ГУР", "3 000 ₸", None),
+    ("МКПП", "3 000 ₸", "zamena-masla-v-mkpp"),
+    ("ГУР", "3 000 ₸", "zamena-zhidkosti-gur"),
     ("Муфта Haldex", "10 000 ₸", "zamena-masla-v-mufte-haldex"),
     ("Тормозная жидкость", "10 000 ₸", "zamena-tormoznoj-zhidkosti"),
     ("Мосты, раздаточная коробка (за узел)", "2 000 ₸", "zamena-masla-v-mostah-i-razdatke"),
@@ -259,9 +264,11 @@ def pic(name, alt, cls="", eager=False):
     return (f'<picture><source srcset="/img/{name}.webp" type="image/webp">'
             f'<img src="/img/{name}.jpg" alt="{e(alt)}" class="{cls}" {load} decoding="async"></picture>')
 
-NAV = [("/", "Главная"), ("/uslugi/", "Услуги и цены"), ("/marki/", "Марки"), ("/tochki/", "Адреса"), ("/faq/", "Вопросы")]
+NAV = [("/", "Главная"), ("/uslugi/", "Услуги и цены"), ("/marki/", "Марки"), ("/tochki/", "Адреса"), ("/faq/", "Вопросы"), ("/kk/", "Қазақша")]
 
-def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"):
+ALT = "".join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{u}">' for l, u in (("ru", "/"), ("kk", "/kk/"), ("x-default", "/")))
+
+def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg", lang="ru"):
     url = BASE + path
     sc = [org_schema()] if path == "/" else []
     sc += list(schemas)
@@ -273,15 +280,15 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
         bc = '<nav class="crumbs" aria-label="Навигация">' + " › ".join(
             (f'<a href="{u}">{e(n)}</a>' if i < len(crumbs) - 1 else f"<span>{e(n)}</span>") for i, (n, u) in enumerate(crumbs)) + "</nav>"
     doc = f"""<!DOCTYPE html>
-<html lang="ru">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{ALT if path in ("/", "/kk/") else ""}
 <meta property="og:type" content="website">
-<meta property="og:locale" content="ru_KZ">
+<meta property="og:locale" content="{'kk_KZ' if lang == 'kk' else 'ru_KZ'}">
 <meta property="og:site_name" content="Motor Oil Караганда">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
@@ -313,7 +320,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
  <div class="wrap foot-in">
   <div><strong>Motor Oil</strong> — пункты замены масла и магазин автомасел в Караганде.<br>Специализация — китайские автомобили: {BRANDS_CN}.</div>
   <div><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a> · <a href="{WA}">WhatsApp</a><br>Главная 67/8: {POINTS[0]["hours"][0]}</div>
-  <div>{" · ".join(f'<a href="/tochki/{p["slug"]}/">{e(p["short"])}</a>' for p in POINTS)}</div>
+  <div>{" · ".join(f'<a href="/tochki/{p["slug"]}/">{e(p["short"])}</a>' for p in POINTS)} · <a href="/kk/">Қазақша</a></div>
   <div class="muted">Обновлено {TODAY}</div>
  </div>
 </footer>
@@ -382,7 +389,7 @@ def build_home():
  <div class="rv in">
   <p class="status" id="status"><i class="dot"></i><span>Главная 67/8: {POINTS[0]["hours"][0]}</span></p>
   <h1>Замена масла <span class="grad">в Караганде</span></h1>
-  <p class="lead">Сеть из 4 пунктов Motor Oil и магазин автомасел. Специалисты по китайским авто: {BRANDS_CN}. Двигатель, вариатор CVT, робот DCT, АКПП, Haldex.</p>
+  <p class="lead">Сеть из 4 пунктов замены масла Motor Oil и магазин автомасел. Можно приехать без записи и со своим маслом. Специалисты по китайским авто: {BRANDS_CN}. Двигатель, вариатор CVT, робот DCT, АКПП, Haldex.</p>
   <p class="price-hero">Замена масла в двигателе — <b>бесплатно</b> при покупке масла у нас, со своим маслом — <b>3 000 ₸</b></p>
   <p class="btns"><a class="btn" href="{WA}">Написать в WhatsApp</a> <a class="btn btn-ghost" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p>
  </div>
@@ -471,7 +478,7 @@ def build_home():
 </div></section>
 {cta()}
 """
-    page("/", "Замена масла в Караганде — Motor Oil, китайские авто | от 0 ₸",
+    page("/", "Замена масла в Караганде — 4 пункта Motor Oil | от 0 ₸",
          f"Пункты замены масла Motor Oil в Караганде: двигатель бесплатно при покупке масла, CVT, DCT, АКПП, Haldex. {BRANDS_CN}. 4 адреса, работаем ежедневно.",
          body, schemas=[faq_schema(FAQ[:6])])
 
@@ -519,6 +526,16 @@ SERVICE_TEXT = {
     intro="Для полноприводных автомобилей и внедорожников меняем трансмиссионное масло в переднем и заднем мостах (редукторах) и раздаточной коробке. Цена — 2 000 ₸ за узел.",
     steps=["Определяем, какие узлы есть у машины.", "Подбираем трансмиссионное масло нужной вязкости и класса.", "Меняем масло в каждом узле.", "Делаем видео и документы."],
     extra="Подходит для Haval H9 и Dargo, Jetour Traveller, Toyota Land Cruiser и Prado, Mitsubishi Pajero и других полноприводных авто."),
+ "zamena-masla-v-mkpp": dict(
+    h1="Замена масла в МКПП в Караганде",
+    intro="Меняем трансмиссионное масло в механической коробке передач. Вязкость и класс подбираем по допуску производителя. Цена — 3 000 ₸.",
+    steps=["Определяем модель коробки по VIN или документам.", "Подбираем трансмиссионное масло нужной вязкости и класса.", "Сливаем старое масло и заливаем новое.", "Проверяем уровень, делаем видео и документы."],
+    extra="Если передачи стали включаться туже, особенно на холодную, приезжайте проверить уровень и состояние масла."),
+ "zamena-zhidkosti-gur": dict(
+    h1="Замена жидкости ГУР в Караганде",
+    intro="Меняем жидкость в гидроусилителе руля. Тип жидкости подбираем по допуску производителя: разные типы смешивать нельзя. Цена — 3 000 ₸.",
+    steps=["Проверяем уровень и состояние жидкости.", "Подбираем жидкость, допущенную для вашей машины.", "Меняем жидкость и удаляем воздух из системы.", "Проверяем уровень и работу руля, делаем видео и документы."],
+    extra="Потемневшая жидкость или гул при повороте руля — повод приехать на проверку. На машинах с электроусилителем этой жидкости нет."),
 }
 
 def build_services():
@@ -635,6 +652,38 @@ def build_faq():
          "Ответы на вопросы: цена замены масла, своё масло, гарантия дилера, вариатор и робот DCT, юрлица, график и адреса Motor Oil в Караганде.",
          body, schemas=[faq_schema(FAQ)], crumbs=[("Главная", "/"), ("Вопросы", "/faq/")])
 
+KK_PRICES = [
+    ("Қозғалтқыш майын ауыстыру (майды бізден алсаңыз)", "тегін"),
+    ("Қозғалтқыш майын ауыстыру (өз майыңызбен)", "3 000 ₸"),
+    ("Вариатор (CVT)", "10 000 ₸ бастап"),
+    ("Робот (DCT/DSG)", "8 000 ₸ бастап"),
+    ("Автомат қорап (АКПП), жартылай", "5 000 ₸"),
+    ("Автомат қорап (АКПП), толық", "10 000 ₸"),
+    ("Механикалық қорап (МКПП)", "3 000 ₸"),
+    ("Тежегіш сұйықтығы", "10 000 ₸"),
+]
+KK_FAQ = [
+    ("Қарағандыда май ауыстыру қанша тұрады?", "Қозғалтқыш майын бізден алсаңыз, ауыстыру тегін. Өз майыңызбен келсеңіз — 3 000 ₸."),
+    ("Алдын ала жазылу керек пе?", f"Жазылусыз келуге болады. Күтпеу үшін WhatsApp-қа жазыңыз: {PHONE_DISPLAY}."),
+    ("Қытай көліктеріне қызмет көрсетесіздер ме?", f"Иә, бұл біздің негізгі бағытымыз: {BRANDS_CN}. Басқа маркаларға да қызмет көрсетеміз."),
+]
+
+def build_kk():
+    rows = "".join(f"<tr><td>{e(n)}</td><td class='num'>{e(p)}</td></tr>" for n, p in KK_PRICES)
+    pts = "".join(f"""<article class="card"><h3><a href="/tochki/{p['slug']}/">{e(p['short'].replace('бокс №4', '№4 бокс'))}</a></h3>
+<p>Дс–сб {p['hours'][1][0]['opens']}–{p['hours'][1][0]['closes']}, жс {p['hours'][1][1]['opens']}–{p['hours'][1][1]['closes']}</p>
+<p class="links"><a href="{p['gis']}" rel="nofollow">2ГИС</a></p></article>""" for p in POINTS)
+    body = f"""<section><div class="wrap rv in"><span class="hud">Motor Oil · Қарағанды</span><h1>Қарағандыда май ауыстыру</h1>
+<p class="lead">Motor Oil — Қарағандыдағы 4 май ауыстыру орны және автомай дүкені. Қозғалтқыш, вариатор, робот және автомат қорап майын ауыстырамыз. Күн сайын жұмыс істейміз.</p>
+<p class="price-hero">Майды бізден алсаңыз, қозғалтқыш майын ауыстыру — <b>тегін</b></p>
+<p class="btns"><a class="btn" href="{WA}">WhatsApp-қа жазу</a> <a class="btn btn-ghost" href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></p>
+<h2>Бағалар</h2><table class="prices"><thead><tr><th>Қызмет</th><th>Бағасы</th></tr></thead><tbody>{rows}</tbody></table>
+<h2>Мекенжайлар</h2><div class="grid">{pts}</div>
+<h2>Жиі қойылатын сұрақтар</h2>{faq_html(KK_FAQ)}</div></section>"""
+    page("/kk/", "Қарағандыда май ауыстыру — Motor Oil | май алмастыру",
+         f"Қарағандыда май ауыстыру: майды бізден алсаңыз тегін, өз майыңызбен 3 000 ₸. Вариатор, робот, автомат қорап. 4 мекенжай, {PHONE_DISPLAY}.",
+         body, schemas=[faq_schema(KK_FAQ)], lang="kk")
+
 def build_static():
     css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css"), encoding="utf-8").read()
     open(os.path.join(OUT, "style.css"), "w", encoding="utf-8").write(css)
@@ -690,5 +739,5 @@ def build_404():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    build_home(); build_services(); build_brands(); build_points(); build_faq(); build_404(); build_static()
+    build_home(); build_services(); build_brands(); build_points(); build_faq(); build_kk(); build_404(); build_static()
     print(len(PAGES), "pages ->", OUT)
