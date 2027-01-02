@@ -26,7 +26,7 @@ def branch_card(p, h="h3"):
   <p class="bcard-a">{icon("pin")}{e(p['street'])}, Караганда</p>
   <p class="bcard-a">{icon("clock")}{hours_text(p)}</p>
   <ul class="tags"><li>Все услуги прайса</li>{shop}</ul>
-  <div class="bcard-act">{call_btn("btn btn-y btn-sm", "branch_card", "Позвонить")}<a class="btn btn-ghost btn-sm" href="/tochki/{p['slug']}/" data-ev="branch_select" data-branch="{p['slug']}">Подробнее</a></div>
+  <div class="bcard-act">{call_btn("btn btn-y btn-sm", "branch_card", "Позвонить")}<a class="btn btn-line btn-sm" href="/tochki/{p['slug']}/" data-ev="branch_select" data-branch="{p['slug']}">Подробнее</a></div>
   <div class="routes"><span>Маршрут:</span>{route_btns(p)}</div>
  </div>
 </article>"""
@@ -97,10 +97,10 @@ def service_card(s, rich=True):
     page_link = f"/uslugi/{s['slug']}/" if s.get("page") else s.get("link")
     title = f'<a href="{page_link}">{e(s["name"])}</a>' if page_link else e(s["name"])
     note = f'<small>{e(s["card_price_note"])}</small>' if s.get("card_price_note") else ""
-    calc = "" if s["slug"] in ("podbor", "yurlica", "proverka") else calc_btn("btn btn-ghost btn-sm", f"?service={s['slug']}", "service_card", "Получить расчёт")
+    calc = "" if s["slug"] in ("podbor", "yurlica", "proverka") else calc_btn("btn btn-line btn-sm", f"?service={s['slug']}", "service_card", "Получить расчёт")
     more = f'<a class="lnk" href="{page_link}">Подробнее {icon("arrow")}</a>' if page_link else ""
     if s["slug"] in ("podbor", "yurlica", "proverka"):
-        calc = wa_btn("btn btn-ghost btn-sm", "service_card", f"Здравствуйте! Вопрос по услуге: {s['name']}.", "Спросить")
+        calc = wa_btn("btn btn-line btn-sm", "service_card", f"Здравствуйте! Вопрос по услуге: {s['name']}.", "Спросить")
     return f"""<article class="scard rv">
  <div class="scard-ic">{icon(s['icon'])}</div>
  <h3>{title}</h3>
@@ -176,18 +176,20 @@ def rating_block():
  <div class="rating-main"><span class="rating-v">{r['value']}</span><div><span class="stars" role="img" aria-label="5 из 5">{stars}</span><p>{r['source']} · {r['count_text']} · филиал {e(p0['short'])}</p></div></div>
  <p class="muted">Отзывы клиентов публикуются на независимых площадках — читайте их там, где их оставили.</p>
  <div class="rating-l">
-  <a class="btn btn-ghost btn-sm" href="{p0['gis']}/tab/reviews" rel="nofollow noopener">Отзывы в 2ГИС</a>
-  <a class="btn btn-ghost btn-sm" href="{p0['yandex']}reviews/" rel="nofollow noopener">Отзывы в Яндекс Картах</a>
-  <a class="btn btn-ghost btn-sm" href="{p0['google']}" rel="nofollow noopener">Отзывы в Google</a>
+  <a class="btn btn-line btn-sm" href="{p0['gis']}/tab/reviews" rel="nofollow noopener">Отзывы в 2ГИС</a>
+  <a class="btn btn-line btn-sm" href="{p0['yandex']}reviews/" rel="nofollow noopener">Отзывы в Яндекс Картах</a>
+  <a class="btn btn-line btn-sm" href="{p0['google']}" rel="nofollow noopener">Отзывы в Google</a>
  </div>
  <p class="small">Были у нас? <a href="{rv['gis']}" rel="nofollow noopener">Оставьте отзыв в 2ГИС</a>, <a href="{rv['google']}" rel="nofollow noopener">Google</a> или <a href="{rv['yandex']}" rel="nofollow noopener">Яндексе</a> — это помогает другим водителям.</p>
 </div>"""
 
 
 def cta_band(title="Узнайте точную стоимость для вашего автомобиля", qs=""):
-    return f"""<section class="cta">{gear_single("cta-gear", 22, 70)}<div class="wrap cta-in rv">
- <div><p class="kicker">Связь с администратором</p><h2>{e(title)}</h2><p>Назовите марку, модель и год или пришлите VIN — подберём масло и назовём стоимость.</p></div>
- <div class="cta-b">{call_btn("btn btn-y btn-lg", "cta", "Позвонить")}{wa_btn("btn btn-wa btn-lg", "cta")}{calc_btn("btn btn-ghost-d btn-lg", qs, "cta")}</div>
+    return f"""<section class="cta"><div class="wrap cta-in rv">
+ <p class="kicker">Связь с администратором</p>
+ <h2 class="disp disp-m">{e(title)}</h2>
+ <p class="lead">Назовите марку, модель и год или пришлите VIN — подберём масло и назовём стоимость.</p>
+ <div class="btns">{call_btn("btn btn-y btn-lg", "cta", PHONE)}{wa_btn("btn btn-wa btn-lg", "cta")}{calc_btn("btn btn-line btn-lg", qs, "cta")}</div>
 </div></section>"""
 
 
@@ -272,188 +274,154 @@ EQUIP = [
 
 
 
-import math as _m
-
-def gear_path(teeth, r_pitch, depth=None, hole=0):
-    depth = depth or r_pitch * 0.14
-    ro, ri = r_pitch + depth * .5, r_pitch - depth * .6
-    pts, step = [], 2 * _m.pi / teeth
-    for i in range(teeth):
-        a = i * step
-        for da, r in ((-.27, ri), (-.17, ro), (.17, ro), (.27, ri)):
-            pts.append((r * _m.cos(a + da * step * 1.6), r * _m.sin(a + da * step * 1.6)))
-    d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + "Z"
-    if hole:
-        d += f"M{hole} 0A{hole} {hole} 0 1 0 {-hole} 0A{hole} {hole} 0 1 0 {hole} 0Z"
-    return d
-
-
-def gear(cx, cy, teeth, m, cls, dur, rev, phase=0, spokes=5):
-    r = teeth * m / 2
-    sp = "".join(f'<path d="M{r*.28*_m.cos(2*_m.pi*k/spokes):.1f} {r*.28*_m.sin(2*_m.pi*k/spokes):.1f}L{r*.72*_m.cos(2*_m.pi*k/spokes):.1f} {r*.72*_m.sin(2*_m.pi*k/spokes):.1f}"/>' for k in range(spokes))
-    return (f'<g transform="translate({cx:.1f} {cy:.1f}) rotate({phase:.2f})"><g class="gear {cls}" style="--d:{dur:.2f}s;--dir:{"reverse" if rev else "normal"}">'
-            f'<path d="{gear_path(teeth, r)}"/><circle r="{r*.78:.1f}"/><circle r="{r*.24:.1f}"/>{sp}<circle class="hub" r="{r*.1:.1f}"/></g></g>')
-
-
-def gear_single(cls, teeth=24, dur=60, rev=False):
-    return f'<svg class="{cls}" viewBox="-130 -130 260 260" aria-hidden="true">{gear(0, 0, teeth, 9, "g-a", dur, rev)}</svg>'
-
-
-def gears_svg():
-    m = 9.0
-    A = (300, 360, 34); base = 46.0
-    out = [gear(A[0], A[1], A[2], m, "g-a", base, False)]
-    def mesh(parent, teeth, ang, cls, rev):
-        px, py, pt, pphase = parent
-        d = (pt + teeth) * m / 2
-        cx, cy = px + d * _m.cos(_m.radians(ang)), py + d * _m.sin(_m.radians(ang))
-        ratio = pt / teeth
-        phase = -ratio * pphase + ang * (1 + ratio) + 180 / teeth
-        out.append(gear(cx, cy, teeth, m, cls, base * teeth / A[2], rev, phase))
-        return (cx, cy, teeth, phase)
-    a = (A[0], A[1], A[2], 0)
-    b = mesh(a, 18, -35, "g-b", True)
-    mesh(b, 12, -80, "g-c", False)
-    mesh(a, 14, 150, "g-d", True)
-    return f'<svg class="gears" viewBox="0 0 640 640" aria-hidden="true">{"".join(out)}</svg>'
-
-
-BP_SPOTS = [  # (x, y, slug услуги, подпись, x подписи, y подписи) — схема 900×380, перед машины слева
-    (170, 243, "zamena-masla-v-dvigatele", "Двигатель", 170, 214),
-    (98, 212, "gur", "ГУР", 98, 184),
-    (292, 252, "zamena-masla-v-akpp", "АКПП", 304, 230),
-    (240, 212, "zamena-tormoznoj-zhidkosti", "Тормоза", 254, 184),
-    (455, 261, "zamena-masla-v-mostah-i-razdatke", "Раздатка", 455, 236),
-    (620, 268, "zamena-masla-v-mufte-haldex", "Haldex", 612, 243),
-    (690, 294, "zamena-masla-v-mostah-i-razdatke", "Задний мост", 728, 226),
+# ---------- v5: компоненты главной ----------
+STRIP = [
+    ("s-boks", "Бокс Motor Oil на Пригородной: смотровая яма и магазин"),
+    ("s-atf", "Установка для замены ATF и бочки масел"),
+    ("s-vyveska", "Вывеска Motor Oil на Дюсембекова, 67/8"),
+    ("s-yama", "Смотровая яма: вид сверху"),
+    ("s-interer", "Бокс на Дюсембекова, 67/1в"),
+    ("s-fasad", "Филиал на Пригородной, 1/2"),
+    ("s-priemka", "Зона приёма клиентов"),
+    ("s-boks4", "Бокс №4 на Дюсембекова, 67/6"),
+    ("s-yama2", "Маслосборник у смотровой ямы"),
 ]
 
 
-def blueprint():
-    grid = "".join(f'<path d="M{x} 0V380"/>' for x in range(0, 901, 30)) + "".join(f'<path d="M0 {y}H900"/>' for y in range(0, 381, 30))
-    spots = ""
-    for i, (x, y, slug, lab, lx, ly) in enumerate(BP_SPOTS):
-        spots += (f'<g class="bp-s{" on" if i == 0 else ""}" data-i="{i}" tabindex="0" role="button" aria-label="{e(lab)}">'
-                  f'<circle class="bp-pulse" cx="{x}" cy="{y}" r="16"/><circle class="bp-c" cx="{x}" cy="{y}" r="9"/>'
-                  f'<text x="{lx}" y="{ly}" text-anchor="middle">{e(lab)}</text></g>')
-    chips = "".join(f'<button type="button" class="bp-chip{" on" if i == 0 else ""}" data-i="{i}">{e(lab)}</button>' for i, (_, _, _, lab, _, _) in enumerate(BP_SPOTS))
-    data = []
-    for x, y, slug, lab, _, _ in BP_SPOTS:
-        s = SVC[slug]
-        data.append({"l": lab, "n": s["name"], "d": s["desc"], "p": s["card_price"], "pn": s.get("card_price_note", ""),
-                     "u": f"/uslugi/{slug}/" if s.get("page") else "", "c": f"/raschet/?service={slug}"})
-    s0 = data[0]
-    return f"""<div class="bp-w rv">
- <div class="bp-fig"><svg class="bp" viewBox="40 150 860 232" role="img" aria-label="Схема автомобиля с узлами, которые мы обслуживаем">
-  <g class="bp-grid">{grid}</g>
-  <path class="bp-car" d="M70 270c0-26 16-40 46-46l96-18c50-44 104-70 186-70h120c52 0 92 22 134 62l70 22c34 10 50 28 50 54v24H70z"/>
-  <path class="bp-win" d="M262 206c44-36 88-54 142-54h86v54zM512 152h70c36 0 62 14 90 40l14 14H512z"/>
-  <path class="bp-shaft" d="M210 294H690M455 261v33"/>
-  <circle class="bp-wh" cx="210" cy="294" r="50"/><circle class="bp-wh" cx="690" cy="294" r="50"/>
-  <circle class="bp-hub" cx="210" cy="294" r="18"/><circle class="bp-hub" cx="690" cy="294" r="18"/>
-  <rect class="bp-part" x="120" y="222" width="100" height="42" rx="6"/><rect class="bp-part" x="250" y="236" width="80" height="30" rx="6"/>
-  <rect class="bp-part" x="425" y="250" width="60" height="22" rx="5"/>
-  <path class="bp-dim" d="M70 352H880M70 346v12M880 346v12"/><text class="bp-dimt" x="475" y="372" text-anchor="middle">ОБСЛУЖИВАЕМ ВСЕ УЗЛЫ, ГДЕ ЕСТЬ МАСЛО И ТЕХНИЧЕСКИЕ ЖИДКОСТИ</text>
-  {spots}
- </svg>
- <div class="bp-chips" role="group" aria-label="Узлы автомобиля">{chips}</div></div>
- <div class="bp-card glass" aria-live="polite">
-  <p class="mono small bp-l">{e(s0["l"])}</p><h3 class="bp-n">{e(s0["n"])}</h3><p class="bp-d">{e(s0["d"])}</p>
-  <p class="bp-p">{e(s0["p"])}<small>{e(s0["pn"])}</small></p>
-  <div class="hero-b"><a class="btn btn-y bp-c-btn" href="{s0['c']}" data-ev="calc_open" data-place="blueprint">{icon("calc")}<span>Рассчитать</span></a><a class="btn btn-ghost-d bp-u" href="{s0['u']}">Подробнее</a></div>
- </div>
- <script type="application/json" id="bp-data">{json.dumps(data, ensure_ascii=False)}</script>
+def photo_strip():
+    one = "".join(f'<figure class="strip-i">{pic(n, a, sizes="(min-width: 960px) 22vw, 60vw")}</figure>' for n, a in STRIP)
+    dup = one.replace('alt="', 'aria-hidden="true" alt="" data-alt="')
+    return f'<div class="strip" role="group" aria-label="Фотографии филиалов"><div class="strip-t">{one}{dup}</div></div>'
+
+
+def brand_marquee():
+    names = [b["name"] for b in BRANDS] + ["Toyota", "Hyundai", "Kia", "Volkswagen", "Nissan", "Lexus"]
+    row = "".join(f'<span class="{"mq-cn" if i < len(BRANDS) else "mq-o"}">{e(n)}</span><i aria-hidden="true">✦</i>' for i, n in enumerate(names))
+    return f'<div class="mq" role="group" aria-label="Обслуживаем: {e(", ".join(names))}"><div class="mq-t" aria-hidden="true">{row}{row}</div></div>'
+
+
+PILLARS = [
+    ("Подбор по VIN", "Определяем двигатель и коробку по VIN и подбираем масло с допуском, который указал производитель. Не «примерно подходит», а точно.", "s-atf"),
+    ("Видео каждой работы", "Снимаем замену на видео: какое масло залили и какой фильтр поставили. Запись храним 30 дней и отправляем владельцу по запросу.", "s-yama"),
+    ("Документы и книжка", "Выдаём документ о работе и делаем запись в электронной сервисной книжке. Условия гарантии конкретной машины заранее уточняйте у дилера.", "s-interer"),
+]
+
+
+def pillars():
+    out = ""
+    for i, (t, d, img) in enumerate(PILLARS):
+        out += f"""<article class="pil rv"><div class="pil-img">{pic(img, t, sizes="(min-width: 960px) 30vw, 100vw")}</div>
+ <p class="pil-n mono">{i + 1:02d} / {len(PILLARS):02d}</p><h3>{e(t)}</h3><p>{e(d)}</p></article>"""
+    return f'<div class="pils">{out}</div>'
+
+
+HOME_SVC = ["zamena-masla-v-dvigatele", "zamena-masla-v-akpp", "zamena-masla-v-variatore-cvt", "zamena-masla-v-robote-dct-dsg",
+            "zamena-masla-v-mkpp", "zamena-masla-v-mostah-i-razdatke", "zamena-masla-v-mufte-haldex", "zamena-tormoznoj-zhidkosti", "zamena-zhidkosti-gur"]
+SVC_IMG = {"zamena-masla-v-dvigatele": "s-yama2", "zamena-masla-v-akpp": "s-atf", "zamena-masla-v-variatore-cvt": "s-boks",
+           "zamena-masla-v-robote-dct-dsg": "s-interer", "zamena-masla-v-mkpp": "s-yama", "zamena-masla-v-mostah-i-razdatke": "s-boks4",
+           "zamena-masla-v-mufte-haldex": "s-priemka", "zamena-tormoznoj-zhidkosti": "s-fasad", "zamena-zhidkosti-gur": "s-vyveska"}
+
+
+def svc_rows(slugs=HOME_SVC):
+    out = ""
+    for i, sl in enumerate(slugs):
+        sv = SVC[sl]
+        note = f'<small>{e(sv["card_price_note"])}</small>' if sv.get("card_price_note") else ""
+        out += (f'<li class="sr rv"><a href="/uslugi/{sl}/" data-img="{SVC_IMG.get(sl, "")}"><span class="sr-n mono">{i + 1:02d}</span>'
+                f'<span class="sr-t"><b>{e(sv["name"])}</b><em>{e(sv["desc"])}</em></span>'
+                f'<span class="sr-p">{e(sv["card_price"])}{note}</span><span class="sr-a">{icon("arrow")}</span></a></li>')
+    prev = "".join(f'<img src="/img/{n}-640.webp" alt="" data-k="{n}" loading="lazy" decoding="async">' for n in sorted(set(SVC_IMG.values())))
+    return f'<div class="srw"><ol class="srs">{out}</ol><div class="sr-prev" aria-hidden="true">{prev}</div></div>'
+
+
+OIL_BRANDS = ["Castrol", "Shell", "Mobil", "Idemitsu", "Liqui Moly", "Bardahl", "Fuchs"]
+
+
+def oils_block():
+    cats = "".join(f'<li class="oil-c rv">{icon(c["icon"])}<b>{e(c["name"])}</b><span>{e(c["desc"])}</span></li>' for c in CATALOG["categories"])
+    brands = "".join(f'<span>{e(b)}</span>' for b in OIL_BRANDS)
+    return f"""<div class="oils">
+ <div class="oils-h rv"><p class="kicker">Магазин масел</p><h2>Масло покупаете у нас — замена в двигателе <span class="y">0 ₸</span></h2>
+  <p class="lead">Моторные и трансмиссионные масла, фильтры и жидкости в наличии в магазине на Дюсембекова, 67/8. Есть масла на розлив. Подберём по допуску вашего двигателя.</p>
+  <div class="btns">{wa_btn("btn btn-wa btn-lg", "oils", "Здравствуйте! Хочу подобрать масло. Мой автомобиль: ", "Подобрать масло в WhatsApp")}<a class="btn btn-line btn-lg" href="/katalog/">Каталог {icon("arrow")}</a></div>
+  <p class="oil-b mono"><i>Бренды в магазине</i>{brands}</p>
+  <p class="small muted">Наличие конкретного масла уточняйте у администратора.</p></div>
+ <ul class="oil-cs">{cats}</ul>
 </div>"""
+
+
+def branch_rows():
+    out = ""
+    for p in POINTS:
+        out += f"""<li class="br rv"><a class="br-img" href="/tochki/{p['slug']}/" tabindex="-1" aria-hidden="true">{pic(p['img'], p['img_alt'], sizes="(min-width: 960px) 20vw, 100vw")}</a>
+ <div class="br-t"><h3><a href="/tochki/{p['slug']}/" data-ev="branch_select" data-branch="{p['slug']}">{e(p['title'])}</a></h3>{status_el(p)}<p class="muted">{e(p['street'])} · {hours_text(p)}</p></div>
+ <div class="br-b">{route_btns(p, "rbtn")}</div></li>"""
+    for p in SOON:
+        out += f"""<li class="br br-soon rv"><div class="br-img br-img-s"><span class="mono">скоро</span></div>
+ <div class="br-t"><h3>{e(p['title'])}</h3><p class="status soon"><i class="dot"></i><span>{e(p['soon_text'])}</span></p><p class="muted">{e(p['street'])}</p></div>
+ <div class="br-b"><a class="rbtn" href="{p['gis']}" rel="nofollow noopener">{icon("map")}<span>2ГИС</span></a></div></li>"""
+    return f'<ul class="brs">{out}</ul>'
+
 
 # ================= Страницы =================
 def build_home():
     p0 = POINTS[0]
-    kpi = [(str(len(POINTS)), f"филиала в Караганде{' + ' + str(len(SOON)) + ' скоро' if SOON else ''}"),
-           (CFG["rating"]["value"], f"рейтинг в 2ГИС · {CFG['rating']['count_text']}"),
-           ("30", "дней храним видео работы"), ("7/7", "работаем без выходных")]
-    kpis = "".join(f'<div class="kpi"><b>{v}</b><span>{e(t)}</span></div>' for v, t in kpi)
-    key_svc = [SVC[s] for s in ("zamena-masla-v-dvigatele", "zamena-masla-v-akpp", "zamena-masla-v-variatore-cvt",
-                                 "zamena-masla-v-robote-dct-dsg", "zamena-masla-v-mostah-i-razdatke", "zamena-masla-v-mufte-haldex")]
+    stats = [("0 ₸", "замена в двигателе, если масло куплено у нас"), (CFG["rating"]["value"], f"рейтинг в 2ГИС · {CFG['rating']['count_text']}"),
+             ("30 дней", "храним видео каждой работы"), ("7/7", "работаем без выходных")]
+    stats_h = "".join(f'<li><b>{v}</b><span>{e(t)}</span></li>' for v, t in stats)
     body = f"""
-<section class="hero hero-cine">
- <div class="hero-bg" data-parallax>{pic("boks-prigorodnaya-yama", "Бокс Motor Oil: смотровая яма и магазин автомасел", "", eager=True, sizes="100vw")}</div>
- <span class="rec mono"><i></i>Видеофиксация каждой работы</span>
- <div class="wrap hero-in">
-  <div class="hero-t">
-   <p class="kicker kicker-y">Сеть сервисов замены масла · Караганда</p>
-   <h1>Профессиональная замена масла в Караганде</h1>
-   <div class="offer glass"><span class="offer-ic">{icon("drop")}</span><div><b>Замена масла в двигателе бесплатно</b> при покупке масла у нас<small>Со своим маслом — 3 000 ₸. Двигатель, АКПП, вариатор, робот, полный привод.</small></div></div>
-   <div class="hero-b">
-    {call_btn("btn btn-y btn-lg", "hero", "Позвонить")}
-    {calc_btn("btn btn-ghost-d btn-lg", "", "hero")}
-    <a class="btn btn-ghost-d btn-lg" href="/tochki/" data-ev="branch_list" data-place="hero">{icon("pin")}<span>Выбрать филиал</span></a>
-   </div>
-   <div class="hero-s">{status_el(p0, "status status-d")}<span class="hero-wa">или {wa_btn("lnk-wa", "hero", None, "напишите в WhatsApp")}</span></div>
+<section class="hero5">
+ <div class="wrap">
+  <p class="kicker">Караганда · {len(POINTS)} филиала · ежедневно</p>
+  <h1 class="disp">Профессиональная замена масла в&nbsp;Караганде</h1>
+  <div class="hero5-r">
+   <p class="hero5-o"><b>Замена масла в двигателе бесплатно</b> при покупке масла у нас. Со своим маслом — 3 000 ₸. Специализация — китайские автомобили.</p>
+   <div class="btns">{call_btn("btn btn-y btn-lg", "hero", "Позвонить")}{wa_btn("btn btn-line btn-lg", "hero", "Здравствуйте! Хочу записаться на замену масла.", "Записаться в WhatsApp")}</div>
+   <div class="hero5-s">{status_el(p0)}<a class="lnk" href="/raschet/" data-ev="calc_open" data-place="hero">Рассчитать стоимость {icon("arrow")}</a><a class="lnk" href="/tochki/">Выбрать филиал {icon("arrow")}</a></div>
   </div>
-</div>
  </div>
- <div class="wrap"><div class="kpis">{kpis}</div></div>
+ {photo_strip()}
 </section>
 
-<section class="sec sec-tech"><div class="wrap split tech">
- <div class="tech-m">   <div class="stage" id="stage">
-    {gears_svg()}
-    <svg class="drop-fb" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="dg" cx="38%" cy="58%" r="70%"><stop offset="0" stop-color="#ffd76a"/><stop offset=".45" stop-color="#d98b07"/><stop offset="1" stop-color="#3a2203"/></radialGradient></defs><path d="M100 18c34 52 62 92 62 132a62 62 0 0 1-124 0c0-40 28-80 62-132z" fill="url(#dg)"/><ellipse cx="78" cy="140" rx="12" ry="26" fill="#fff" opacity=".35"/></svg>
-    <canvas id="oil" aria-hidden="true"></canvas>
-   </div></div>
- <div>{shead("Технология", "Масло — это точность", "Каждая капля по допуску производителя. Определяем двигатель и коробку по VIN, снимаем работу на видео и выдаём документы.")}{adv_strip()}</div>
-</div></section>
-
-<section class="sec sec-bp"><div class="wrap">
- {shead("Что обслуживаем", "Нажмите на узел автомобиля", "Двигатель, коробка, раздатка, мосты, муфта полного привода, тормоза и ГУР. Цены на работы — сразу.", action=f'<a class="lnk lnk-d" href="/uslugi/">Все услуги и прайс {icon("arrow")}</a>')}
- {blueprint()}
-</div></section>
-
-<section class="sec sec-mist"><div class="wrap">{calc_module()}</div></section>
+<section class="sec-mq"><p class="wrap kicker">Специализация — китайские автомобили. Обслуживаем и другие марки</p>{brand_marquee()}</section>
 
 <section class="sec"><div class="wrap">
- {shead("Услуги и цены", "Обслуживание двигателя, трансмиссии и полного привода", "Актуальные цены на работы. Масло и фильтры — по прайсу магазина, с подбором по допуску.", action=f'<a class="lnk" href="/uslugi/">Все услуги и прайс {icon("arrow")}</a>')}
- {cat_tabs()}
- <div class="sgrid">{"".join(service_card(s) for s in key_svc)}</div>
+ <h2 class="statement rv">Меняем масло так, как задумал производитель: <span class="y">по допуску, по VIN и на видео.</span></h2>
+ {pillars()}
 </div></section>
 
-<section class="sec sec-dark metal">{gear_single("bg-gear", 30, 120, True)}<div class="wrap">
- {shead("Специализация", "Китайские автомобили — наша основная экспертиза", f"Знаем, где у какой модели вариатор, а где «мокрый» робот 7DCT, и какие жидкости нужны каждой коробке. При этом обслуживаем и другие марки: {e(OTHER_BRANDS)}.", action=f'<a class="lnk lnk-d" href="/marki/">Все марки {icon("arrow")}</a>')}
- {brand_cards()}
+<section class="sec sec-2" id="uslugi"><div class="wrap">
+ {shead("Услуги и цены", "Что меняем", "Цены на работы одинаковые во всех филиалах. Масло и фильтры — по прайсу магазина.", action=f'<a class="lnk" href="/uslugi/">Полный прайс {icon("arrow")}</a>')}
+ {svc_rows()}
 </div></section>
 
-<section class="sec"><div class="wrap split">
- <div>{shead("Процесс", "Как проходит обслуживание")}{steps_html()}</div>
- <div class="split-m">{pic("oborudovanie-zamena-atf", "Установка для замены жидкости в АКПП и бочки с маслами в Motor Oil", "rounded", sizes="(min-width: 960px) 40vw, 100vw")}</div>
-</div></section>
-
-<section class="sec sec-mist"><div class="wrap">
- {shead("Прозрачность", "Видно всё, что мы делаем с вашим автомобилем")}
- <div class="tiles">
-  <article class="tile tile-d rv">{icon("video")}<h3>Видеофиксация работы</h3><p>Снимаем замену на видео: видно, какое масло залили и какой фильтр поставили. Запись храним 30 дней и по запросу отправляем владельцу.</p></article>
-  <article class="tile rv">{icon("doc")}<h3>Документы для клиента</h3><p>Выдаём документ о выполненной работе и делаем запись в электронной сервисной книжке. Условия гарантии вашего автомобиля заранее уточняйте у дилера.</p></article>
-  <article class="tile rv">{icon("users")}<h3>Наши мастера</h3><p>Мастера каждый день обслуживают китайские автомобили и знают особенности их коробок. Обслуживаем и другие марки.</p></article>
-  <article class="tile rv">{icon("tool")}<h3>Наше оборудование</h3><p>Смотровые ямы, установки для замены жидкости в АКПП, маслосборники и профессиональный инструмент.</p></article>
+<section class="sec-oil">
+ <div class="stage" id="stage">
+  <svg class="drop-fb" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="dg" cx="38%" cy="58%" r="70%"><stop offset="0" stop-color="#ffd76a"/><stop offset=".45" stop-color="#d98b07"/><stop offset="1" stop-color="#3a2203"/></radialGradient></defs><path d="M100 18c34 52 62 92 62 132a62 62 0 0 1-124 0c0-40 28-80 62-132z" fill="url(#dg)"/><ellipse cx="78" cy="140" rx="12" ry="26" fill="#fff" opacity=".35"/></svg>
+  <canvas id="oil" aria-hidden="true"></canvas>
  </div>
- {gallery(EQUIP)}
- <p><a class="lnk" href="/kak-my-rabotaem/">Подробнее о том, как мы работаем {icon("arrow")}</a></p>
+ <div class="wrap oil-in">
+  <h2 class="disp disp-m rv">Масло —<br>это точность</h2>
+  <ul class="stats rv">{stats_h}</ul>
+ </div>
+</section>
+
+<section class="sec"><div class="wrap">{oils_block()}</div></section>
+
+<section class="sec sec-2"><div class="wrap">
+ {shead("Филиалы", "Где нас найти", "Телефон и WhatsApp единые для всей сети. Приезжайте без записи или напишите заранее, чтобы не ждать.", action=f'<a class="lnk" href="/tochki/">Все филиалы {icon("arrow")}</a>')}
+ {branch_rows()}
 </div></section>
 
-<section class="sec"><div class="wrap">
- {shead("Филиалы", "Сеть MOTOR OIL в Караганде", "Все филиалы работают ежедневно. Телефон и WhatsApp единые для всей сети.", action=f'<a class="lnk" href="/tochki/">Все филиалы {icon("arrow")}</a>')}
- {network_map()}
- {branches_grid()}
-</div></section>
-
-<section class="sec sec-mist"><div class="wrap split split-50">
- <div>{shead("Отзывы", "Что о нас говорят клиенты")}{rating_block()}</div>
- <div>{shead("Вопросы", "Частые вопросы")}{faq_html(FAQ_ITEMS[:6])}<p><a class="lnk" href="/faq/">Все вопросы и ответы {icon("arrow")}</a></p></div>
+<section class="sec"><div class="wrap split split-50">
+ <div>{shead("Отзывы", "Нам доверяют")}{rating_block()}</div>
+ <div>{shead("Вопросы", "Коротко о главном")}{faq_html(FAQ_ITEMS[:5])}<p><a class="lnk" href="/faq/">Все вопросы {icon("arrow")}</a></p></div>
 </div></section>
 {cta_band()}
 """
     page("/", "Профессиональная замена масла в Караганде — Motor Oil | бесплатно при покупке масла",
          f"Сеть Motor Oil в Караганде: замена масла в двигателе бесплатно при покупке масла, АКПП, вариатор CVT, робот DCT, Haldex. Подбор по VIN, видео работы. Китайские авто: {BRANDS_CN}.",
-         body, schemas=[faq_schema(FAQ_ITEMS[:6])], main_cls="home", lcp="boks-prigorodnaya-yama")
+         body, schemas=[faq_schema(FAQ_ITEMS[:5])], main_cls="home", lcp=None)
 
 
 def page_hero(kicker, h1, lead, extra="", img=None, img_alt=""):
@@ -464,7 +432,7 @@ def page_hero(kicker, h1, lead, extra="", img=None, img_alt=""):
 def build_services():
     body = page_hero("Motor Oil · Караганда", "Услуги и цены Motor Oil в Караганде",
                      "Цены на работы одинаковые во всех филиалах сети. Работаем ежедневно, без выходных.",
-                     f'<div class="hero-b">{call_btn("btn btn-y", "ph", "Позвонить")}{calc_btn("btn btn-ghost-d", "", "ph")}</div>')
+                     f'<div class="btns">{call_btn("btn btn-y", "ph", "Позвонить")}{calc_btn("btn btn-line", "", "ph")}</div>')
     body += f"""<div class="wrap">{cat_tabs("")}</div>
 <div class="wrap sec-tight">{services_grouped()}</div>
 <section class="sec sec-mist" id="prajs"><div class="wrap narrow">{shead("Прайс", "Цены на работы")}{price_table()}<p class="muted small">Цены по прайсу на {TODAY}.</p></div></section>
@@ -472,7 +440,7 @@ def build_services():
     offers = {"@context": "https://schema.org", "@type": "OfferCatalog", "name": "Цены Motor Oil, Караганда",
               "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}, "description": p} for n, p, _ in price_rows()]}
     page("/uslugi/", "Цены на замену масла в Караганде — Motor Oil",
-         "Замена масла в двигателе 3 000 ₸ или бесплатно при покупке масла, вариатор от 10 000 ₸, робот от 8 000 ₸, АКПП от 3 000 ₸, Haldex 10 000 ₸. Motor Oil, Караганда.",
+         "Замена масла в двигателе 3 000 ₸ или бесплатно при покупке масла, вариатор от 10 000 ₸, робот от 8 000 ₸, АКПП от 5 000 ₸, Haldex 10 000 ₸. Motor Oil, Караганда.",
          body, schemas=[offers], crumbs=[("Главная", "/"), ("Услуги и цены", "/uslugi/")])
 
     for s in [x for x in SERVICES if x.get("page")]:
@@ -482,7 +450,7 @@ def build_services():
         chips = "".join(f'<a class="chip" href="/marki/{b["slug"]}/">{b["name"]}</a>' for b in BRANDS) + '<a class="chip" href="/marki/drugie-marki/">Другие марки</a>'
         note = f'<p class="small muted">{e(s["note"])}</p>' if s.get("note") else ""
         pbox = f"""<div class="pbox"><p class="mono small">Цена работы</p><p class="pbox-v">{e(s['price_text'])}</p>{note}
-<div class="hero-b">{call_btn("btn btn-y", "service_page", "Позвонить")}{calc_btn("btn btn-ghost-d", f"?service={s['slug']}", "service_page", "Получить расчёт")}</div></div>"""
+<div class="btns">{call_btn("btn btn-y", "service_page", "Позвонить")}{calc_btn("btn btn-line", f"?service={s['slug']}", "service_page", "Получить расчёт")}</div></div>"""
         body = page_hero("Услуги · " + next(c["name"] for c in CATS if c["id"] == s["category"]), e(s["h1"]), e(s["intro"]), pbox,
                          s.get("img"), s["name"] + " в Motor Oil")
         body += f"""<section class="sec"><div class="wrap split">
@@ -509,7 +477,7 @@ def model_cards(b):
  {car_svg(m['body'])}
  <h3>{b['name']} {e(m['name'])}</h3>
  <p class="mono small">{e(m['spec'])}</p>
- {calc_btn("btn btn-ghost btn-sm", f"?brand={b['slug']}&model={m['id']}", "model_card", "Рассчитать")}
+ {calc_btn("btn btn-line btn-sm", f"?brand={b['slug']}&model={m['id']}", "model_card", "Рассчитать")}
 </article>"""
     return f'<div class="mgrid">{out}</div>'
 
@@ -518,7 +486,7 @@ def build_brands():
     other_chips = "".join(f'<span class="chip">{b["name"]}</span>' for b in OTHER)
     body = page_hero("Специализация · Караганда", "Замена масла в китайских автомобилях в Караганде",
                      "Китайские автомобили — наша основная специализация. На каждую машину подбираем масло и жидкости по допуску производителя, коробку определяем по VIN. Обслуживаем и автомобили других марок.",
-                     f'<div class="hero-b">{calc_btn("btn btn-y", "", "ph")}{call_btn("btn btn-ghost-d", "ph", "Позвонить")}</div>')
+                     f'<div class="btns">{calc_btn("btn btn-y", "", "ph")}{call_btn("btn btn-line", "ph", "Позвонить")}</div>')
     body += f"""<section class="sec"><div class="wrap">{shead("Марки", "Выберите марку автомобиля")}{brand_cards()}</div></section>
 <section class="sec sec-mist"><div class="wrap split split-50"><div>{shead("Не только Китай", "Обслуживаем и другие марки")}<p class="chips">{other_chips}</p><p><a class="lnk" href="/marki/drugie-marki/">Подробнее {icon("arrow")}</a></p></div>
 <div>{shead("Почему к нам", "Подход к китайским автомобилям")}{adv_strip()}</div></div></section>
@@ -530,7 +498,7 @@ def build_brands():
     for b in BRANDS:
         faq_b = [
             (f"Сколько стоит замена масла на {b['name']}?",
-             f"Замена масла в двигателе {b['name']} — 3 000 ₸ со своим маслом или бесплатно при покупке масла у нас. Вариатор — от 10 000 ₸, робот DCT — от 8 000 ₸, АКПП — 3 000 ₸ частичная и 10 000 ₸ полная."),
+             f"Замена масла в двигателе {b['name']} — 3 000 ₸ со своим маслом или бесплатно при покупке масла у нас. Вариатор — от 10 000 ₸, робот DCT — от 8 000 ₸, АКПП — 5 000 ₸ частичная и 10 000 ₸ полная."),
             (f"Какое масло заливаете в {b['name']}?",
              "Подбираем масло по допуску и вязкости, которые указал производитель для вашего двигателя и коробки. Модификацию определяем по VIN."),
             (f"Сохранится ли гарантия на {b['name']}?",
@@ -540,7 +508,7 @@ def build_brands():
         others = "".join(f'<a class="chip" href="/marki/{x["slug"]}/">{x["name"]}</a>' for x in BRANDS if x is not b)
         body = page_hero(f"Марки · {b['name']}", f"Замена масла {b['name']} в Караганде",
                          f"Обслуживаем {b['name']} во всех филиалах Motor Oil: моторное масло, вариатор CVT, робот DCT, АКПП, редукторы и тормозная жидкость.",
-                         f'<div class="pbox"><p class="mono small">Двигатель</p><p class="pbox-v">бесплатно <small>при покупке масла у нас</small></p><p class="small muted">Со своим маслом — 3 000 ₸</p><div class="hero-b">{calc_btn("btn btn-y", f"?brand={b["slug"]}", "ph", "Рассчитать для " + b["name"])}{call_btn("btn btn-ghost-d", "ph", "Позвонить")}</div></div>')
+                         f'<div class="pbox"><p class="mono small">Двигатель</p><p class="pbox-v">бесплатно <small>при покупке масла у нас</small></p><p class="small muted">Со своим маслом — 3 000 ₸</p><div class="btns">{calc_btn("btn btn-y", f"?brand={b["slug"]}", "ph", "Рассчитать для " + b["name"])}{call_btn("btn btn-line", "ph", "Позвонить")}</div></div>')
         body += f"""<section class="sec"><div class="wrap">{shead("Модели", f"Какие {b['name']} чаще всего обслуживаем", "Двигатель и коробка зависят от года и комплектации. Точную модификацию определяем по VIN.")}{model_cards(b)}
 <div class="note rv">{icon("gearbox")}<div><h3>На что обратить внимание</h3><p>{e(b['tip'])}</p></div></div></div></section>
 <section class="sec sec-mist"><div class="wrap">{shead("Услуги", f"Что делаем для {b['name']}")}<div class="sgrid">{"".join(service_card(s) for s in svc_list)}</div></div></section>
@@ -553,7 +521,7 @@ def build_brands():
 
     body = page_hero("Марки · все автомобили", "Замена масла для любых марок в Караганде",
                      f"Хотя специализируемся на китайских авто, обслуживаем и другие марки: {e(OTHER_BRANDS)}.",
-                     f'<div class="hero-b">{calc_btn("btn btn-y", "?brand=other", "ph")}{call_btn("btn btn-ghost-d", "ph", "Позвонить")}</div>')
+                     f'<div class="btns">{calc_btn("btn btn-y", "?brand=other", "ph")}{call_btn("btn btn-line", "ph", "Позвонить")}</div>')
     body += f"""<section class="sec"><div class="wrap"><div class="tiles">
 <article class="tile rv">{icon("engine")}<h3>Toyota, Lexus, Hyundai, Kia</h3><p>Двигатель, АКПП, вариатор, редукторы полного привода.</p></article>
 <article class="tile rv">{icon("dct")}<h3>Volkswagen, Skoda, Audi</h3><p>Двигатель, DSG, муфта Haldex.</p></article>
@@ -585,7 +553,7 @@ def build_points():
  <div class="ph-t"><p class="kicker kicker-y">Филиал · {e(p['short'])}</p><h1>Motor Oil — {e(p['title'])}</h1>
   <p class="lead">Пункт замены масла{' и магазин автомасел' if p.get('shop') else ''} в Караганде. Специализация — китайские автомобили ({BRANDS_CN}), обслуживаем и другие марки.</p>
   {status_el(p, "status status-d")}
-  <div class="hero-b">{call_btn("btn btn-y", "branch_page", "Позвонить")}{wa_btn("btn btn-wa", "branch_page", f"Здравствуйте! Вопрос по филиалу {p['short']}.")}</div>
+  <div class="btns">{call_btn("btn btn-y", "branch_page", "Позвонить")}{wa_btn("btn btn-wa", "branch_page", f"Здравствуйте! Вопрос по филиалу {p['short']}.")}</div>
  </div>
  <div class="ph-m">{pic(p['img'], p['img_alt'], "rounded", eager=True, sizes="(min-width: 960px) 36vw, 100vw")}</div>
 </div></section>
@@ -597,7 +565,7 @@ def build_points():
   <dt>{icon("phone")}Телефон и WhatsApp</dt><dd><a href="tel:{TEL}" data-ev="call" data-place="nap">{PHONE}</a></dd>
   <dt>{icon("card")}Оплата</dt><dd>наличные, карта, перевод, QR, безнал для юрлиц</dd>
  </dl>{extra}
- <h2 class="h3">Построить маршрут</h2><div class="routes routes-l">{route_btns(p, "btn btn-ghost")}</div>
+ <h2 class="h3">Построить маршрут</h2><div class="routes routes-l">{route_btns(p, "btn btn-line")}</div>
  <p class="small"><a href="{p['gis']}" rel="nofollow noopener">Карточка в 2ГИС</a>{f' · <a href="{p["yandex"]}" rel="nofollow noopener">Яндекс Карты</a>' if p.get('yandex') else ''}{f' · <a href="{p["google"]}" rel="nofollow noopener">Google</a>' if p.get('google') else ''}</p>
  </div>
  <aside class="aside"><h2 class="h3">Услуги и цены в филиале</h2><ul class="svl">{svcs}</ul>{calc_btn("btn btn-y", f"?branch={p['slug']}", "branch_page")}{img2}</aside>
@@ -625,7 +593,7 @@ def build_calc():
 
 def build_catalog():
     cats = "".join(f"""<article class="ccard rv"><span class="scard-ic">{icon(c['icon'])}</span><h3>{e(c['name'])}</h3><p>{e(c['desc'])}</p>
-{wa_btn("btn btn-ghost btn-sm", "catalog", f"Здравствуйте! Подскажите наличие: {c['name'].lower()}. Мой автомобиль: ", "Узнать наличие")}</article>""" for c in CATALOG["categories"])
+{wa_btn("btn btn-line btn-sm", "catalog", f"Здравствуйте! Подскажите наличие: {c['name'].lower()}. Мой автомобиль: ", "Узнать наличие")}</article>""" for c in CATALOG["categories"])
     prods = CATALOG["products"]
     has = bool(prods)
     catname = {c["id"]: c["name"] for c in CATALOG["categories"]}
@@ -647,13 +615,13 @@ def build_catalog():
                   f'data-approval="{e("|".join(x.get("approvals", [])))}" data-q="{e((x.get("name", "") + " " + x.get("sku", "")).lower())}">'
                   f'<p class="mono small">{e(catname.get(x.get("category"), ""))}</p><h3>{e(x.get("name", ""))}</h3>'
                   f'<p class="small muted">{e(", ".join(x.get("approvals", [])))}</p><p class="price">{price}</p><p class="small">{stock}</p>'
-                  f'{wa_btn("btn btn-ghost btn-sm", "catalog_item", "Здравствуйте! Интересует: " + x.get("name", ""), "Заказать")}</article>')
+                  f'{wa_btn("btn btn-line btn-sm", "catalog_item", "Здравствуйте! Интересует: " + x.get("name", ""), "Заказать")}</article>')
     empty = f"""<div class="empty">{icon("can")}<div><h3>Онлайн-витрина готовится</h3><p>{e(CATALOG['note'])} Подберём масло под ваш автомобиль за пару минут.</p>
-<div class="hero-b">{wa_btn("btn btn-wa", "catalog_empty", "Здравствуйте! Хочу узнать наличие и цену. Мой автомобиль: ")}{call_btn("btn btn-y", "catalog_empty", "Позвонить")}</div></div></div>"""
+<div class="btns">{wa_btn("btn btn-wa", "catalog_empty", "Здравствуйте! Хочу узнать наличие и цену. Мой автомобиль: ")}{call_btn("btn btn-y", "catalog_empty", "Позвонить")}</div></div></div>"""
     listing = f'<div class="pgrid">{cards}</div><p class="empty-f small muted" hidden>Ничего не найдено. Измените фильтры или спросите администратора.</p>' if has else empty
     body = page_hero("Магазин автомасел", "Каталог масел, фильтров и жидкостей",
                      "Моторные и трансмиссионные масла, фильтры и технические жидкости для китайских и других автомобилей. Масла на розлив. Подбираем по допуску производителя.",
-                     f'<div class="hero-b">{wa_btn("btn btn-wa", "catalog_ph", "Здравствуйте! Хочу подобрать масло. Мой автомобиль: ", "Подобрать в WhatsApp")}{call_btn("btn btn-ghost-d", "catalog_ph", "Позвонить")}</div>',
+                     f'<div class="btns">{wa_btn("btn btn-wa", "catalog_ph", "Здравствуйте! Хочу подобрать масло. Мой автомобиль: ", "Подобрать в WhatsApp")}{call_btn("btn btn-line", "catalog_ph", "Позвонить")}</div>',
                      "polki-filtry", "Полки с фильтрами в магазине Motor Oil")
     body += f"""<section class="sec"><div class="wrap">{shead("Категории", "Что есть в магазине")}<div class="cgrid">{cats}</div></div></section>
 <section class="sec sec-mist"><div class="wrap">{shead("Подбор", "Фильтр по параметрам")}
@@ -676,7 +644,7 @@ def build_trust():
     branch_photos = [(p["img"], p["img_alt"], p["short"]) for p in POINTS]
     body = page_hero("О сервисе", "Как мы работаем",
                      "Прозрачный процесс, подбор по допускам производителя, видеофиксация и документы. Ниже — реальные фотографии наших филиалов и оборудования.",
-                     f'<div class="hero-b">{call_btn("btn btn-y", "ph", "Позвонить")}{calc_btn("btn btn-ghost-d", "", "ph")}</div>',
+                     f'<div class="btns">{call_btn("btn btn-y", "ph", "Позвонить")}{calc_btn("btn btn-line", "", "ph")}</div>',
                      "interer-dyusembekova-67-1v", "Бокс Motor Oil со смотровой ямой и стеллажами масел")
     body += f"""<section class="sec"><div class="wrap">{shead("Преимущества", "Почему выбирают MOTOR OIL")}{adv_strip()}</div></section>
 <section class="sec sec-mist"><div class="wrap split"><div>{shead("Процесс", "Как проходит обслуживание")}{steps_html()}</div><div class="split-m">{pic("boks-prigorodnaya-yama", "Бокс и магазин автомасел Motor Oil на Пригородной, 1/2", "rounded", sizes="(min-width: 960px) 40vw, 100vw")}</div></div></section>
@@ -705,7 +673,7 @@ def build_faq():
 
 def build_404():
     body = f"""<section class="ph"><div class="wrap ph-in"><div class="ph-t"><p class="kicker kicker-y">Ошибка 404</p><h1>Страница не найдена</h1>
-<p class="lead">Возможно, адрес изменился. Перейдите на главную или выберите филиал.</p><div class="hero-b"><a class="btn btn-y" href="/">На главную</a><a class="btn btn-ghost-d" href="/tochki/">Филиалы</a>{call_btn("btn btn-ghost-d", "404", "Позвонить")}</div></div></div></section>"""
+<p class="lead">Возможно, адрес изменился. Перейдите на главную или выберите филиал.</p><div class="btns"><a class="btn btn-y" href="/">На главную</a><a class="btn btn-line" href="/tochki/">Филиалы</a>{call_btn("btn btn-line", "404", "Позвонить")}</div></div></div></section>"""
     page("/404.html", "Страница не найдена — Motor Oil", "Страница не найдена.", body)
     PAGES.pop()
 
@@ -777,5 +745,42 @@ def build_static():
     open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write(llms)
 
 
+KK_PRICES = [
+    ("Қозғалтқыш майын ауыстыру (майды бізден алсаңыз)", "тегін"),
+    ("Қозғалтқыш майын ауыстыру (өз майыңызбен)", "3 000 ₸"),
+    ("Вариатор (CVT)", "10 000 ₸ бастап"),
+    ("Робот (DCT/DSG)", "8 000 ₸ бастап"),
+    ("Автомат қорап (АКПП), жартылай", "5 000 ₸"),
+    ("Автомат қорап (АКПП), толық", "10 000 ₸"),
+    ("Механикалық қорап (МКПП)", "3 000 ₸"),
+    ("Тежегіш сұйықтығы", "10 000 ₸"),
+]
+KK_FAQ = [
+    ("Қарағандыда май ауыстыру қанша тұрады?", "Қозғалтқыш майын бізден алсаңыз, ауыстыру тегін. Өз майыңызбен келсеңіз — 3 000 ₸."),
+    ("Алдын ала жазылу керек пе?", f"Жазылусыз келуге болады. Күтпеу үшін WhatsApp-қа жазыңыз: {PHONE}."),
+    ("Қытай көліктеріне қызмет көрсетесіздер ме?", f"Иә, бұл біздің негізгі бағытымыз: {BRANDS_CN}. Басқа маркаларға да қызмет көрсетеміз."),
+]
+
+
+def build_kk():
+    rows = "".join(f'<tr><td>{e(n)}</td><td class="num">{e(p)}</td></tr>' for n, p in KK_PRICES)
+    def hk(p):
+        h = p["hours"]
+        return f'дс–сб {h["mon_sat"][0]}–{h["mon_sat"][1]}, жс {h["sun"][0]}–{h["sun"][1]}'
+    pts = "".join(f"""<li class="br rv"><a class="br-img" href="/tochki/{p['slug']}/" tabindex="-1" aria-hidden="true">{pic(p['img'], p['img_alt'], sizes="(min-width: 960px) 20vw, 100vw")}</a>
+ <div class="br-t"><h3><a href="/tochki/{p['slug']}/">{e(p['short'].replace('бокс №4', '№4 бокс'))}</a></h3><p class="muted">{hk(p)}</p></div>
+ <div class="br-b">{route_btns(p, "rbtn")}</div></li>""" for p in POINTS)
+    body = f"""<section class="ph"><div class="wrap ph-in"><div class="ph-t"><p class="kicker">Motor Oil · Қарағанды</p><h1 class="disp">Қарағандыда май ауыстыру</h1>
+<p class="lead">Motor Oil — Қарағандыдағы {len(POINTS)} май ауыстыру орны және автомай дүкені. Қозғалтқыш, вариатор, робот және автомат қорап майын ауыстырамыз. Күн сайын жұмыс істейміз.</p>
+<p class="hero5-o">Майды бізден алсаңыз, қозғалтқыш майын ауыстыру — <b>тегін</b></p>
+<div class="btns">{wa_btn("btn btn-wa btn-lg", "kk", "Сәлеметсіз бе! Май ауыстыруға жазылғым келеді.", "WhatsApp-қа жазу")}{call_btn("btn btn-line btn-lg", "kk")}</div></div></div></section>
+<section class="sec"><div class="wrap narrow">{shead("Бағалар", "Бағалар")}<div class="tbl-w"><table class="prices"><thead><tr><th scope="col">Қызмет</th><th scope="col">Бағасы</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>
+<section class="sec sec-2"><div class="wrap">{shead("Мекенжайлар", "Мекенжайлар")}<ul class="brs">{pts}</ul></div></section>
+<section class="sec"><div class="wrap narrow">{shead("Сұрақтар", "Жиі қойылатын сұрақтар")}{faq_html(KK_FAQ)}</div></section>"""
+    page("/kk/", "Қарағандыда май ауыстыру — Motor Oil | май алмастыру",
+         f"Қарағандыда май ауыстыру: майды бізден алсаңыз тегін, өз майыңызбен 3 000 ₸. Вариатор, робот, автомат қорап. {len(POINTS)} мекенжай, {PHONE}.",
+         body, schemas=[faq_schema(KK_FAQ)], lang="kk")
+
+
 def build_all():
-    build_home(); build_services(); build_brands(); build_points(); build_calc(); build_catalog(); build_trust(); build_faq(); build_404(); build_static()
+    build_home(); build_services(); build_brands(); build_points(); build_calc(); build_catalog(); build_trust(); build_faq(); build_kk(); build_404(); build_static()

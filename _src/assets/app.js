@@ -146,7 +146,7 @@
       ' c+=vec3(.9)*smoothstep(.85,1.,-r.x)*smoothstep(.5,0.,abs(r.y-.2))*.6;',
       ' return c;}',
       'void main(){',
-      ' vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);',
+      ' vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);float asp=R.x/R.y;if(asp>1.25){uv.x-=min(asp*.5-.66,.66);uv*=1.55;uv.y-=.24;}else{uv*=1.9;uv.y-=.55;}',
       ' vec3 ro=vec3(M.x*.35,.12+M.y*.15,5.1),ta=vec3(0.,.1,0.);',
       ' vec3 f=normalize(ta-ro),rgt=normalize(cross(vec3(0,1,0),f)),up=cross(f,rgt);',
       ' vec3 rd=normalize(f*2.3+uv.x*rgt+uv.y*up);',
@@ -170,8 +170,8 @@
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var uR = gl.getUniformLocation(pr, 'R'), uT = gl.getUniformLocation(pr, 'T'), uM = gl.getUniformLocation(pr, 'M');
-    var q = Math.min(w.devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5), mx = 0, my = 0, tx = 0, ty = 0;
-    function size() { var r = c.getBoundingClientRect(); c.width = Math.max(1, Math.round(r.width * q)); c.height = Math.max(1, Math.round(r.height * q)); gl.viewport(0, 0, c.width, c.height); }
+    var q0 = Math.min(w.devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5), q = q0, mx = 0, my = 0, tx = 0, ty = 0;
+    function size() { var r = c.getBoundingClientRect(); q = Math.min(q0, Math.sqrt(700000 / Math.max(1, r.width * r.height))); c.width = Math.max(1, Math.round(r.width * q)); c.height = Math.max(1, Math.round(r.height * q)); gl.viewport(0, 0, c.width, c.height); }
     size(); addEventListener('resize', size);
     stage.addEventListener('pointermove', function (e) { var r = stage.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = -((e.clientY - r.top) / r.height - .5) * 2; }, { passive: true });
     stage.addEventListener('pointerleave', function () { tx = 0; ty = 0; });
@@ -203,41 +203,19 @@
     if (d.readyState === 'complete') startOil(); else w.addEventListener('load', startOil);
   }
 
-  /* ---------- Чертёж автомобиля: выбор узла ---------- */
-  var bpd = d.getElementById('bp-data');
-  if (bpd) {
-    var BP = JSON.parse(bpd.textContent), wrapBp = bpd.closest('.bp-w'), card = wrapBp.querySelector('.bp-card');
-    var setBp = function (i, user) {
-      var x = BP[i]; if (!x) return;
-      wrapBp.querySelectorAll('[data-i]').forEach(function (el) { el.classList.toggle('on', +el.getAttribute('data-i') === i); });
-      card.querySelector('.bp-l').textContent = x.l; card.querySelector('.bp-n').textContent = x.n; card.querySelector('.bp-d').textContent = x.d;
-      var pe = card.querySelector('.bp-p'); pe.textContent = x.p; var sm = d.createElement('small'); sm.textContent = x.pn; pe.appendChild(sm);
-      var cb = card.querySelector('.bp-c-btn'); cb.setAttribute('href', (MO.preview ? '../'.repeat(0) : '') + cb.getAttribute('href').replace(/service=[^&]*/, x.c.split('service=')[1] ? 'service=' + x.c.split('service=')[1] : ''));
-      var u = card.querySelector('.bp-u'); u.hidden = !x.u; if (x.u) u.setAttribute('href', u.getAttribute('href').replace(/uslugi\/[^/]+\//, x.u.replace(/^\//, '')));
-      card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
-      if (user) track('blueprint_select', { service: x.c.split('service=')[1] });
-    };
-    wrapBp.addEventListener('click', function (e) { var t = e.target.closest('[data-i]'); if (t) setBp(+t.getAttribute('data-i'), true); });
-    wrapBp.addEventListener('keydown', function (e) { var t = e.target.closest('.bp-s'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setBp(+t.getAttribute('data-i'), true); } });
+  /* ---------- Список услуг: превью фото у курсора (только мышь) ---------- */
+  var srw = d.querySelector('.srw');
+  if (srw && w.matchMedia('(hover:hover) and (min-width:960px)').matches) {
+    var pv = srw.querySelector('.sr-prev'), pimgs = pv.querySelectorAll('img'), px = 0, py = 0, rq = 0;
+    srw.addEventListener('pointermove', function (e) {
+      var r = srw.getBoundingClientRect(); px = e.clientX - r.left + 60; py = e.clientY - r.top - 125;
+      if (!rq) rq = requestAnimationFrame(function () { rq = 0; pv.style.transform = 'translate(' + px + 'px,' + py + 'px)'; });
+    });
+    srw.querySelectorAll('.sr a').forEach(function (a) {
+      a.addEventListener('pointerenter', function () { var k = a.getAttribute('data-img'); pimgs.forEach(function (im) { im.classList.toggle('on', im.getAttribute('data-k') === k); }); pv.classList.add('on'); });
+    });
+    srw.addEventListener('pointerleave', function () { pv.classList.remove('on'); });
   }
-
-  /* ---------- Счётчики в цифрах первого экрана ---------- */
-  if (!reduce && 'IntersectionObserver' in w) {
-    var kio = new IntersectionObserver(function (es) {
-      es.forEach(function (en) {
-        if (!en.isIntersecting) return; kio.unobserve(en.target);
-        var el = en.target, txt = el.textContent, m = txt.match(/^(\d+)([,.]\d+)?(.*)$/); if (!m) return;
-        var end = parseFloat(m[1] + (m[2] || '').replace(',', '.')), dec = m[2] ? 1 : 0, t0 = performance.now();
-        (function step(now) { var k = Math.min((now - t0) / 900, 1), v = end * (1 - Math.pow(1 - k, 3));
-          el.textContent = (dec ? v.toFixed(1).replace('.', ',') : Math.round(v)) + m[3]; if (k < 1) requestAnimationFrame(step); })(t0);
-      });
-    }, { threshold: .6 });
-    d.querySelectorAll('.kpi b').forEach(function (b) { kio.observe(b); });
-  }
-
-  /* ---------- Параллакс фона первого экрана ---------- */
-  var par = d.querySelector('[data-parallax]');
-  if (par && !reduce) addEventListener('scroll', function () { var y = scrollY; if (y < innerHeight * 1.2) par.style.transform = 'translate3d(0,' + (y * .25).toFixed(1) + 'px,0)'; }, { passive: true });
 
   /* ---------- Интерактивная карта (загружается по кнопке) ---------- */
   d.querySelectorAll('.netmap-load').forEach(function (b) {

@@ -32,8 +32,9 @@ BUILD = hashlib.md5((V_CSS + V_JS + _h("build.py", "site_lib.py", "config.json",
                                          "data/brands.json", "data/faq.json", "data/catalog.json")).encode()).hexdigest()[:10]
 PAGES = []
 
-NAV = [("/uslugi/", "Услуги"), ("/marki/", "Китайские авто"), ("/tochki/", "Филиалы"),
-       ("/katalog/", "Каталог"), ("/kak-my-rabotaem/", "О сервисе"), ("/faq/", "Вопросы")]
+NAV = [("/uslugi/", "Услуги"), ("/marki/", "Китайские авто"), ("/katalog/", "Масла"),
+       ("/tochki/", "Филиалы"), ("/faq/", "Вопросы")]
+BOOK = "Здравствуйте! Хочу записаться на замену масла."
 
 
 def org_ref():
@@ -117,7 +118,7 @@ def analytics_head():
     return f"<script>window.MO={json.dumps(cfg)}</script>"
 
 
-def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg", main_cls="", lead_dark=False, lcp=None):
+def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg", main_cls="", lead_dark=False, lcp=None, lang="ru"):
     preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="/img/{lcp}-640.webp 640w, /img/{lcp}.webp 1100w" imagesizes="100vw" fetchpriority="high">' if lcp else "")
     url = BASE + path
     sc = [org_schema(), website_schema()] if path == "/" else []
@@ -130,29 +131,30 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
         bc = ('<nav class="crumbs wrap" aria-label="Хлебные крошки">' + "".join(
             (f'<a href="{u}">{e(n)}</a>' if i < len(crumbs) - 1 else f'<span aria-current="page">{e(n)}</span>')
             for i, (n, u) in enumerate(crumbs)) + "</nav>")
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{u}">' for l, u in (("ru", "/"), ("kk", "/kk/"), ("x-default", "/"))) if path in ("/", "/kk/") else ""
     robots = '<meta name="robots" content="noindex, nofollow">' if NOINDEX else ""
     branches_foot = "".join(f'<li><a href="/tochki/{p["slug"]}/">{e(p["short"])}</a> <span>{hours_text(p)}</span></li>' for p in POINTS)
     branches_foot += "".join(f'<li class="soon">{e(p["short"])} <span>скоро открытие</span></li>' for p in SOON)
     svc_foot = "".join(f'<li><a href="/uslugi/{s["slug"]}/">{e(s["name"])}</a></li>' for s in SERVICES if s.get("page"))
     brand_foot = "".join(f'<li><a href="/marki/{b["slug"]}/">Обслуживание {b["name"]}</a></li>' for b in BRANDS) + '<li><a href="/marki/drugie-marki/">Другие марки</a></li>'
     doc = f"""<!DOCTYPE html>
-<html lang="ru">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 {robots}
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{alt}
 <meta property="og:type" content="website">
-<meta property="og:locale" content="ru_KZ">
+<meta property="og:locale" content="{"kk_KZ" if lang == "kk" else "ru_KZ"}">
 <meta property="og:site_name" content="Motor Oil Караганда">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/img/{og_img}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#16181b">
+<meta name="theme-color" content="#0c0c0c">
 <meta name="format-detection" content="telephone=no">
 <meta name="build" content="{BUILD}">
 {f'<meta name="msvalidate.01" content="{CFG["analytics"]["bing_msvalidate"]}">' if path == "/" and CFG["analytics"].get("bing_msvalidate") else ""}
@@ -167,13 +169,13 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
 <a class="skip" href="#main">К содержимому</a>
 <header class="hdr" id="top">
  <div class="wrap hdr-in">
-  <a class="logo" href="/">{LOGO}<span class="logo-t"><b>MOTOR OIL</b><small>Oil service · Караганда</small></span></a>
-  <nav class="nav" id="nav" aria-label="Основное меню">{nav}
-   <div class="nav-m">{call_btn("btn btn-y", "menu")}{wa_btn("btn btn-wa", "menu")}</div>
+  <a class="logo" href="/">{LOGO}<span class="logo-t"><b>MOTOR OIL</b><small>Караганда</small></span></a>
+  <nav class="nav" id="nav" aria-label="Основное меню">{nav}<a class="nav-kk" href="/kk/" lang="kk">Қаз</a>
+   <div class="nav-m">{call_btn("btn btn-y btn-lg", "menu")}{wa_btn("btn btn-wa btn-lg", "menu", BOOK, "Записаться в WhatsApp")}</div>
   </nav>
   <div class="hdr-cta">
    <a class="hdr-phone" href="tel:{TEL}" data-ev="call" data-place="header">{icon("phone")}<span>{PHONE}</span></a>
-   {calc_btn("btn btn-y btn-sm hide-m", place="header", label="Рассчитать")}
+   {wa_btn("btn btn-y btn-sm hide-m", "header", BOOK, "Записаться")}
    <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Меню">{icon("menu")}</button>
   </div>
  </div>
@@ -185,7 +187,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
 <footer class="ftr">
  <div class="wrap ftr-grid">
   <div class="ftr-brand">
-   <a class="logo" href="/">{LOGO}<span class="logo-t"><b>MOTOR OIL</b><small>Oil service · Караганда</small></span></a>
+   <a class="logo" href="/">{LOGO}<span class="logo-t"><b>MOTOR OIL</b><small>Караганда</small></span></a>
    <p>Сеть пунктов замены масла, обслуживания трансмиссий и магазин автомасел в Караганде. Специализация — китайские автомобили, обслуживаем и другие марки.</p>
    <p class="ftr-c">{call_btn("btn btn-y btn-sm", "footer")}{wa_btn("btn btn-wa btn-sm", "footer")}</p>
    <p class="muted-d">{e(CFG["email"])} · <a href="{CFG["instagram"]}" rel="noopener">Instagram</a></p>
@@ -194,13 +196,11 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
   <div><h3 class="ftr-h">Услуги</h3><ul class="ftr-l">{svc_foot}</ul></div>
   <div><h3 class="ftr-h">Марки</h3><ul class="ftr-l">{brand_foot}</ul></div>
  </div>
- <div class="wrap ftr-b"><span>© {TODAY[:4]} Motor Oil, Караганда</span><span>Цены и данные обновлены {TODAY}</span><a href="/faq/">Вопросы и ответы</a></div>
+ <div class="wrap ftr-b"><span>© {TODAY[:4]} Motor Oil, Караганда</span><span>Цены и данные обновлены {TODAY}</span><a href="/kak-my-rabotaem/">О сервисе</a><a href="/faq/">Вопросы и ответы</a><a href="/kk/" lang="kk">Қазақша</a></div>
 </footer>
 <nav class="dock" aria-label="Быстрые действия">
- <a href="tel:{TEL}" class="dock-call" data-ev="call" data-place="dock">{icon("phone")}<span>Звонок</span></a>
- <a href="{WA}" class="dock-wa" data-ev="whatsapp" data-place="dock" rel="noopener">{icon("wa")}<span>WhatsApp</span></a>
- <a href="/raschet/" data-ev="calc_open" data-place="dock">{icon("calc")}<span>Расчёт</span></a>
- <a href="/tochki/" data-place="dock">{icon("pin")}<span>Филиалы</span></a>
+ <a href="tel:{TEL}" class="dock-call" data-ev="call" data-place="dock">{icon("phone")}<span>Позвонить</span></a>
+ <a href="{e(wa_link(BOOK))}" class="dock-wa" data-ev="whatsapp" data-place="dock" rel="noopener">{icon("wa")}<span>Записаться</span></a>
 </nav>
 <script src="/app.js?v={V_JS}" defer></script>
 </body>
