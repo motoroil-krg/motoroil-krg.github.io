@@ -3,6 +3,8 @@
   var d = document, w = window, MO = w.MO || {};
   d.documentElement.classList.add('js');
   var reduce = w.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cs = d.currentScript, assetBase = cs && cs.src ? cs.src.replace(/app\.js.*$/, '') : '/';
+  var siteUrl = function (u) { if (!MO.preview) return u; var m = u.match(/^\/([^#?]*)(.*)$/); return assetBase + m[1] + (/\/$|^$/.test(m[1]) ? 'index.html' : '') + m[2]; };
 
   /* ---------- Аналитика ----------
      ID счётчиков задаются в _src/config.json (analytics.ga4_id, analytics.yandex_metrika_id).
@@ -223,6 +225,92 @@
       if (vio) vio.observe(svg);
     }
   });
+
+  /* ---------- Шестерёнки по сайту: поворот от прокрутки, раздел задаёт расстановку ---------- */
+  var deco = d.querySelector('.deco');
+  if (deco && !reduce) {
+    var dq = 0;
+    addEventListener('scroll', function () { if (!dq) dq = requestAnimationFrame(function () { dq = 0; deco.style.setProperty('--rot', (scrollY * 0.12).toFixed(1) + 'deg'); }); }, { passive: true });
+  }
+  if ('IntersectionObserver' in w) {
+    var dio = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) d.body.setAttribute('data-deco', en.target.getAttribute('data-deco')); }); }, { rootMargin: '-45% 0px -45% 0px' });
+    d.querySelectorAll('[data-deco]').forEach(function (el) { dio.observe(el); });
+  }
+
+  /* ---------- Брызги масла по касанию (hero, лента услуг, призыв) ---------- */
+  var spc = d.querySelector('.splash');
+  if (spc && !reduce) {
+    var sx = spc.getContext('2d'), parts = [], sraf = 0, dpr = Math.min(w.devicePixelRatio || 1, 2);
+    var fit = function () { spc.width = innerWidth * dpr; spc.height = innerHeight * dpr; };
+    fit(); addEventListener('resize', fit);
+    var burst = function (x, y, n) {
+      for (var k = 0; k < n; k++) {
+        var a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 3 + Math.random() * 7;
+        parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 5, life: 1 });
+      }
+      if (!sraf) sraf = requestAnimationFrame(step);
+    };
+    var step = function () {
+      sraf = 0; sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.clearRect(0, 0, innerWidth, innerHeight);
+      parts = parts.filter(function (p) { return p.life > 0; });
+      parts.forEach(function (p) {
+        p.vy += .35; p.x += p.vx; p.y += p.vy; p.vx *= .985; p.life -= .018;
+        var sp = Math.min(Math.hypot(p.vx, p.vy) * .08, 1.2), ang = Math.atan2(p.vy, p.vx);
+        sx.save(); sx.translate(p.x, p.y); sx.rotate(ang); sx.globalAlpha = Math.max(p.life, 0);
+        var g = sx.createRadialGradient(-p.r * .3, -p.r * .3, p.r * .1, 0, 0, p.r * (1 + sp));
+        g.addColorStop(0, '#ffe08a'); g.addColorStop(.45, '#f0a406'); g.addColorStop(1, '#6b3d00');
+        sx.fillStyle = g; sx.beginPath(); sx.ellipse(0, 0, p.r * (1 + sp), p.r, 0, 0, Math.PI * 2); sx.fill();
+        sx.fillStyle = 'rgba(255,255,255,.7)'; sx.beginPath(); sx.arc(-p.r * .35, -p.r * .35, p.r * .25, 0, Math.PI * 2); sx.fill();
+        sx.restore();
+      });
+      if (parts.length) sraf = requestAnimationFrame(step); else sx.clearRect(0, 0, innerWidth, innerHeight);
+    };
+    d.querySelectorAll('[data-splash]').forEach(function (el) {
+      el.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button) return; burst(e.clientX, e.clientY, 16); }, { passive: true });
+    });
+  }
+
+  /* ---------- Лента услуг: перетаскивание мышью, стрелки, прогресс, болтики ---------- */
+  var tks = d.querySelector('.tks');
+  if (tks) {
+    var tkw = tks.closest('.tkw'), bar = tkw.querySelector('.tk-bar i'), bl = tkw.querySelector('.tk-bolts');
+    var upd = function () {
+      var m = tks.scrollWidth - tks.clientWidth, k = m > 0 ? tks.scrollLeft / m : 0;
+      bar.style.width = (20 + k * 80).toFixed(1) + '%'; bl.style.setProperty('--r', (tks.scrollLeft * .4).toFixed(1) + 'deg');
+    };
+    tks.addEventListener('scroll', upd, { passive: true }); upd();
+    tkw.querySelectorAll('.tk-b').forEach(function (b) { b.addEventListener('click', function () { tks.scrollBy({ left: +b.getAttribute('data-d') * (tks.querySelector('.tk').offsetWidth + 14), behavior: 'smooth' }); }); });
+    var down = false, sx0 = 0, sl0 = 0, moved = 0;
+    tks.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; moved = 0; sx0 = e.clientX; sl0 = tks.scrollLeft; });
+    addEventListener('pointermove', function (e) { if (!down) return; var dx = e.clientX - sx0; moved = Math.max(moved, Math.abs(dx)); if (moved > 5) tks.classList.add('drag'); tks.scrollLeft = sl0 - dx; });
+    addEventListener('pointerup', function () { if (!down) return; down = false; setTimeout(function () { tks.classList.remove('drag'); }, 0); });
+    tks.addEventListener('click', function (e) { if (moved > 5) { e.preventDefault(); moved = 0; } }, true);
+  }
+
+  /* ---------- 3D-машина: грузим three.js только когда блок рядом ---------- */
+  var car = d.getElementById('car3d'), cdata = d.getElementById('car-data');
+  if (car && cdata) {
+    var CD = JSON.parse(cdata.textContent), cwrap = car.closest('.car3d'), ccard = cwrap.querySelector('.car-card'), capi = null;
+    var show = function (i, user) {
+      var x = CD[i]; if (!x) return;
+      cwrap.querySelectorAll('.car-chip').forEach(function (c) { c.classList.toggle('on', +c.getAttribute('data-i') === i); });
+      ccard.querySelector('.car-l').textContent = x.l; ccard.querySelector('.car-n').textContent = x.n;
+      ccard.querySelector('.car-d').textContent = x.d; ccard.querySelector('.car-p').textContent = x.pr;
+      ccard.querySelector('.car-wa').setAttribute('href', x.wa);
+      var u = ccard.querySelector('.car-u'); u.setAttribute('href', siteUrl(x.u));
+      ccard.classList.remove('swap'); void ccard.offsetWidth; ccard.classList.add('swap');
+      if (user) track('car_select', { part: x.l });
+    };
+    cwrap.querySelectorAll('.car-chip').forEach(function (c) { c.addEventListener('click', function () { var i = +c.getAttribute('data-i'); if (capi) capi.select(i, true); else show(i, true); }); });
+    var hasGL = (function () { try { var t = d.createElement('canvas'); return !!(t.getContext('webgl2') || t.getContext('webgl')); } catch (e) { return false; } })();
+    if (hasGL && 'IntersectionObserver' in w) {
+      var cio = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return; cio.disconnect();
+        import(assetBase + 'car3d.js?v=' + (MO.car || '')).then(function (m) { capi = m.mount(car, CD, show); }).catch(function (e) { console.warn('car3d', e); });
+      }, { rootMargin: '200px 0px' });
+      cio.observe(car);
+    }
+  }
 
   /* ---------- Интерактивная карта (загружается по кнопке) ---------- */
   d.querySelectorAll('.netmap-load').forEach(function (b) {

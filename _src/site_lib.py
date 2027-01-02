@@ -136,16 +136,38 @@ def car_svg(body="crossover", cls="car"):
             f'<path class="car-g" d="M0 93h248"/></svg>')
 
 
-LOGO = ('<svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">'
-        '<rect width="40" height="40" rx="10" fill="#16181b"/>'
-        '<g fill="none" stroke="#ffc20e" stroke-width="2.4">'
-        '<circle cx="20" cy="21" r="10.5" stroke-dasharray="4.1 2.5"/></g>'
-        '<path d="M20 9.5c3.6 4.8 6.2 8.2 6.2 11.6a6.2 6.2 0 0 1-12.4 0c0-3.4 2.6-6.8 6.2-11.6z" fill="#ffc20e"/>'
-        '<path d="M17.4 21.6a2.8 2.8 0 0 0 2.6 2.7" stroke="#16181b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>')
+import math as _m
 
-FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#16181b"/>'
-           '<circle cx="20" cy="21" r="10.5" fill="none" stroke="#ffc20e" stroke-width="2.4" stroke-dasharray="4.1 2.5"/>'
-           '<path d="M20 9.5c3.6 4.8 6.2 8.2 6.2 11.6a6.2 6.2 0 0 1-12.4 0c0-3.4 2.6-6.8 6.2-11.6z" fill="#ffc20e"/></svg>')
+
+def gear_d(cx, cy, teeth, ro, ri, hole=0.0, tw=0.5):
+    """Контур шестерёнки (зубья с трапецией) + отверстие; fill-rule evenodd."""
+    pts, st = [], 2 * _m.pi / teeth
+    for i in range(teeth):
+        a = i * st
+        for da, r in ((-tw * .62, ri), (-tw * .34, ro), (tw * .34, ro), (tw * .62, ri)):
+            pts.append((cx + r * _m.cos(a + da * st), cy + r * _m.sin(a + da * st)))
+    d = "M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in pts) + "Z"
+    if hole:
+        d += f"M{cx + hole:.2f} {cy:.2f}A{hole} {hole} 0 1 0 {cx - hole:.2f} {cy:.2f}A{hole} {hole} 0 1 0 {cx + hole:.2f} {cy:.2f}Z"
+    return d
+
+
+# Знак MOTOR OIL по вывеске: жёлтая капля, три чёрные шестерёнки (большая, средняя, малая)
+DROP_D = "M57 4C61 22 70 34 70 52A26 26 0 0 1 18 56C18 38 42 24 57 4Z"
+G_BIG, G_MID, G_SML = (36, 58, 13, 30, 24.5, 13.5), (78, 36, 13, 17.5, 14, 9.5), (76, 74, 11, 12.5, 10, 6.5)
+
+
+def emblem(cls="emb", gear_fill="#141414", spin=True):
+    g = lambda c, k: (f'<g class="eg eg-{k}" style="transform-origin:{c[0]}px {c[1]}px"><path fill-rule="evenodd" fill="{gear_fill}" '
+                      f'd="{gear_d(c[0], c[1], c[2], c[3], c[4], c[5])}"/></g>')
+    return (f'<svg class="{cls}{" spin" if spin else ""}" viewBox="0 0 100 100" aria-hidden="true">'
+            f'<path d="{DROP_D}" fill="#ffc20e"/>{g(G_BIG, "a")}{g(G_MID, "b")}{g(G_SML, "c")}</svg>')
+
+
+LOGO = ('<span class="logo-mark">' + emblem("emb", "#141414") + '</span>')
+
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0b7a4b"/>'
+           '<g transform="translate(6 6) scale(.88)">' + emblem("", "#141414", False).split('aria-hidden="true">', 1)[1].replace('</svg>', '') + '</g></svg>')
 
 
 def pic(name, alt, cls="", eager=False, sizes="(min-width: 960px) 50vw, 100vw"):

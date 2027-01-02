@@ -27,7 +27,7 @@ def _h(*paths):
     return m.hexdigest()[:8]
 
 
-V_CSS, V_JS = _h("assets/style.css"), _h("assets/app.js")
+V_CSS, V_JS, V_CAR = _h("assets/style.css"), _h("assets/app.js"), _h("assets/car3d.js")
 BUILD = hashlib.md5((V_CSS + V_JS + _h("build.py", "site_lib.py", "config.json", "data/points.json", "data/services.json",
                                          "data/brands.json", "data/faq.json", "data/catalog.json")).encode()).hexdigest()[:10]
 PAGES = []
@@ -114,7 +114,7 @@ FAQ_ITEMS = faq_items()
 def analytics_head():
     a = CFG["analytics"]
     cfg = {"ga4": a.get("ga4_id", ""), "ym": a.get("yandex_metrika_id", ""), "tz": CFG["timezone_offset_hours"],
-           "build": BUILD, "preview": PREVIEW}
+           "build": BUILD, "preview": PREVIEW, "car": V_CAR}
     return f"<script>window.MO={json.dumps(cfg)}</script>"
 
 
@@ -167,6 +167,7 @@ def page(path, title, desc, body, schemas=(), crumbs=None, og_img="og-image.jpg"
 <body>
 {sprite()}
 <a class="skip" href="#main">К содержимому</a>
+{deco_gears()}<canvas class="splash" aria-hidden="true"></canvas>
 <header class="hdr" id="top">
  <div class="wrap hdr-in">
   <a class="logo" href="/">{LOGO}<span class="logo-t"><b>MOTOR OIL</b><small>Караганда</small></span></a>

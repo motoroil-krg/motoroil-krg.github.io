@@ -185,7 +185,7 @@ def rating_block():
 
 
 def cta_band(title="Узнайте точную стоимость для вашего автомобиля", qs=""):
-    return f"""<section class="cta">{wave_bg()}<div class="wrap cta-in rv">
+    return f"""<section class="cta" data-deco="6" data-splash>{wave_bg()}<div class="wrap cta-in rv">
  <p class="kicker">Связь с администратором</p>
  <h2 class="disp disp-m">{e(title)}</h2>
  <p class="lead">Назовите марку, модель и год или пришлите VIN — подберём масло и назовём стоимость.</p>
@@ -390,6 +390,80 @@ def branch_rows():
     return f'<ul class="brs">{out}</ul>'
 
 
+
+
+# ---------- v7: 3D-машина, лента услуг, шестерёнки ----------
+def car_data():
+    box = {"l": "Коробка передач", "n": "Коробка: АКПП, вариатор, робот",
+           "d": "Меняем масло в автомате, вариаторе CVT и роботе DCT/DSG. Тип коробки и жидкость определяем по VIN.",
+           "pr": "АКПП 5 000 / 10 000 ₸ · CVT от 10 000 ₸ · DCT от 8 000 ₸", "u": "/uslugi/#transmission", "c": "/raschet/"}
+    def sv(sl, l):
+        x = SVC[sl]
+        return {"l": l, "n": x["name"], "d": x["desc"], "pr": x["card_price"] + (f' ({x["card_price_note"]})' if x.get("card_price_note") else ""),
+                "u": f"/uslugi/{sl}/", "c": f"/raschet/?service={sl}"}
+    items = [
+        (sv("zamena-masla-v-dvigatele", "Двигатель"), (1.7, 1.02, 0), (1, 0, .55)),
+        (box, (0.85, 0.6, 0), (.35, 0, 1)),
+        (sv("zamena-zhidkosti-gur", "ГУР"), (1.95, 0.92, 0.5), (1, 0, 1)),
+        (sv("zamena-tormoznoj-zhidkosti", "Тормоза"), (1.4, 0.42, 0.98), (.15, 0, 1)),
+        (sv("zamena-masla-v-mostah-i-razdatke", "Раздатка"), (0.05, 0.36, 0), (0, 0, 1)),
+        (sv("zamena-masla-v-mufte-haldex", "Haldex"), (-0.85, 0.36, 0), (-.45, 0, 1)),
+        (sv("zamena-masla-v-mostah-i-razdatke", "Задний мост"), (-1.38, 0.42, 0), (-1, 0, .6)),
+    ]
+    out = []
+    for d, pt, cam in items:
+        d = dict(d); d["p"] = pt; d["cam"] = cam
+        d["pr"] = re.sub(r"(\d) (\d{3})", "\\1\u00a0\\2", d["pr"]).replace(" ₸", "\u00a0₸")
+        d["wa"] = wa_link(f"Здравствуйте! Хочу записаться: {d['n']}. Мой автомобиль: ")
+        out.append(d)
+    return out
+
+
+def car_block():
+    data = car_data(); d0 = data[0]
+    chips = "".join(f'<button type="button" class="car-chip{" on" if i == 0 else ""}" data-i="{i}">{e(x["l"])}</button>' for i, x in enumerate(data))
+    return f"""<div class="car3d rv">
+ <div class="car-stage" id="car3d">
+  <canvas aria-label="3D-модель автомобиля, крутится пальцем или мышью"></canvas>
+  <div class="car-pts"></div>
+  <div class="car-fb">{car_svg("crossover")}</div>
+  <p class="car-hint mono"><span class="car-hand">↔</span> Крутите машину</p>
+ </div>
+ <div class="car-chips" role="group" aria-label="Узлы автомобиля">{chips}</div>
+ <div class="car-card" aria-live="polite">
+  <p class="mono car-l">{e(d0["l"])}</p><h3 class="car-n">{e(d0["n"])}</h3><p class="car-d">{e(d0["d"])}</p>
+  <p class="car-p">{e(d0["pr"])}</p>
+  <div class="btns"><a class="btn btn-y car-wa" href="{e(d0["wa"])}" data-ev="whatsapp" data-place="car" rel="noopener">{icon("wa")}<span>Записаться</span></a><a class="btn btn-line car-u" href="{d0["u"]}">Подробнее {icon("arrow")}</a></div>
+ </div>
+ <script type="application/json" id="car-data">{json.dumps(data, ensure_ascii=False)}</script>
+</div>"""
+
+
+def bolt(cls=""):
+    return (f'<svg class="bolt {cls}" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M17 0L8.5 14.7H-8.5L-17 0L-8.5-14.7H8.5Z"/>'
+            '<circle r="7"/><path d="M-4 0H4M0-4V4"/></svg>')
+
+
+def svc_track():
+    cards = ""
+    for i, sl in enumerate(HOME_SVC):
+        x = SVC[sl]
+        note = f'<small>{e(x["card_price_note"])}</small>' if x.get("card_price_note") else ""
+        cards += (f'<a class="tk" href="/uslugi/{sl}/"><span class="tk-n mono">{i + 1:02d}</span><span class="tk-ic">{icon(x["icon"])}</span>'
+                  f'<b>{e(x["name"])}</b><em>{e(x["desc"])}</em><span class="tk-p">{e(x["card_price"])}{note}</span><span class="tk-a">{icon("arrow")}</span></a>')
+    bolts = "".join(bolt(f"b{k}") for k in range(6))
+    return f"""<div class="tkw" data-splash>
+ <div class="tk-bolts" aria-hidden="true">{bolts}</div>
+ <div class="tks" tabindex="0" aria-label="Услуги: листайте влево и вправо">{cards}</div>
+ <div class="tk-ctl"><button type="button" class="tk-b" data-d="-1" aria-label="Назад">{icon("arrow")}</button><div class="tk-bar"><i></i></div><button type="button" class="tk-b" data-d="1" aria-label="Вперёд">{icon("arrow")}</button></div>
+</div>"""
+
+
+def deco_gears():
+    g = lambda c, k: f'<svg class="dg dg-{k}" viewBox="{c[0] - c[3] - 2} {c[1] - c[3] - 2} {2 * c[3] + 4} {2 * c[3] + 4}"><path fill-rule="evenodd" d="{gear_d(c[0], c[1], c[2], c[3], c[4], c[5])}"/></svg>'
+    return f'<div class="deco" aria-hidden="true">{g(G_BIG, "a")}{g(G_MID, "b")}{g(G_SML, "c")}</div>'
+
+
 # ================= Страницы =================
 def build_home():
     p0 = POINTS[0]
@@ -397,7 +471,7 @@ def build_home():
              ("30 дней", "храним видео каждой работы"), ("7/7", "работаем без выходных")]
     stats_h = "".join(f'<li><b>{v}</b><span>{e(t)}</span></li>' for v, t in stats)
     body = f"""
-<section class="hero5">
+<section class="hero5" data-deco="1" data-splash>
  <div class="stage" id="stage">
   <svg class="drop-fb" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="dg" cx="38%" cy="58%" r="70%"><stop offset="0" stop-color="#ffd76a"/><stop offset=".45" stop-color="#d98b07"/><stop offset="1" stop-color="#3a2203"/></radialGradient></defs><path d="M100 18c34 52 62 92 62 132a62 62 0 0 1-124 0c0-40 28-80 62-132z" fill="url(#dg)"/><ellipse cx="78" cy="140" rx="12" ry="26" fill="#fff" opacity=".35"/></svg>
   <canvas id="oil" aria-hidden="true"></canvas>
@@ -416,18 +490,22 @@ def build_home():
 
 <section class="sec-mq"><p class="wrap kicker">Специализация — китайские автомобили. Обслуживаем и другие марки</p>{brand_marquee()}</section>
 
-<section class="sec sec-flow"><div class="wrap">
+<section class="sec sec-car" data-deco="2"><div class="wrap">
+ {shead("Что обслуживаем", "Покрутите машину и&nbsp;нажмите на узел", "Двигатель, коробка, ГУР, тормоза, раздатка, Haldex и мосты. Цена работы и запись — сразу.")}
+ {car_block()}
+</div></section>
+
+<section class="sec sec-flow" data-deco="3"><div class="wrap">
  <p class="kicker">Как мы меняем масло</p>
  <h2 class="statement rv">Так, как задумал производитель: <span class="y">по допуску, по VIN и на видео.</span></h2>
  {flow_block()}
 </div></section>
 
-<section class="sec sec-2" id="uslugi"><div class="wrap">
- {shead("Услуги и цены", "Что меняем", "Цены на работы одинаковые во всех филиалах. Масло и фильтры — по прайсу магазина.", action=f'<a class="lnk" href="/uslugi/">Полный прайс {icon("arrow")}</a>')}
- {svc_rows()}
-</div></section>
+<section class="sec sec-2 sec-tk" id="uslugi" data-deco="4"><div class="wrap">
+ {shead("Услуги и цены", "Листайте услуги", "Цены на работы одинаковые во всех филиалах. Масло и фильтры — по прайсу магазина.", action=f'<a class="lnk" href="/uslugi/">Полный прайс {icon("arrow")}</a>')}
+</div>{svc_track()}</section>
 
-<section class="sec"><div class="wrap">{oils_block()}</div></section>
+<section class="sec" data-deco="5"><div class="wrap">{oils_block()}</div></section>
 
 <section class="sec sec-2"><div class="wrap">
  {shead("Филиалы", "Где нас найти", "Телефон и WhatsApp единые для всей сети. Приезжайте без записи или напишите заранее, чтобы не ждать.", action=f'<a class="lnk" href="/tochki/">Все филиалы {icon("arrow")}</a>')}
@@ -712,6 +790,7 @@ def build_static():
         css = css.replace("url(/fonts/", "url(fonts/")
     open(os.path.join(OUT, "style.css"), "w", encoding="utf-8").write(css)
     cp(os.path.join(SRC, "assets/app.js"), os.path.join(OUT, "app.js"))
+    cp(os.path.join(SRC, "assets/car3d.js"), os.path.join(OUT, "car3d.js"))
     for f in os.listdir(os.path.join(SRC, "assets/fonts")):
         cp(os.path.join(SRC, "assets/fonts", f), os.path.join(OUT, "fonts", f))
     if os.path.abspath(OUT) != os.path.abspath(ROOT):  # сборка в другую папку: берём фото и файлы подтверждения из репозитория
