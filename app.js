@@ -146,7 +146,7 @@
       ' c+=vec3(.9)*smoothstep(.85,1.,-r.x)*smoothstep(.5,0.,abs(r.y-.2))*.6;',
       ' return c;}',
       'void main(){',
-      ' vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);float asp=R.x/R.y;if(asp>1.25){uv.x-=min(asp*.5-.66,.66);uv*=1.55;uv.y-=.24;}else{uv*=1.9;uv.y-=.55;}',
+      ' vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);float asp=R.x/R.y;if(asp>1.25){uv.x-=min(asp*.5-.4,.95);uv*=2.0;uv.y-=.15;}else{uv.y-=.5/max(asp,.35)-.24;uv*=1.7;uv.y+=.25;}',
       ' vec3 ro=vec3(M.x*.35,.12+M.y*.15,5.1),ta=vec3(0.,.1,0.);',
       ' vec3 f=normalize(ta-ro),rgt=normalize(cross(vec3(0,1,0),f)),up=cross(f,rgt);',
       ' vec3 rd=normalize(f*2.3+uv.x*rgt+uv.y*up);',
@@ -191,31 +191,38 @@
   }
   // запускаем после загрузки страницы, чтобы компиляция шейдера не мешала первому показу
   if (d.getElementById('stage')) {
-    // сцена ниже первого экрана: компилируем шейдер, только когда до неё доскроллили
+    // шейдер тяжёлый: компилируем после первого действия пользователя или через 7 с после загрузки,
+    // чтобы не мешать первому показу; до этого виден статичный SVG-силуэт капли
     var startOil = function () {
-      var st = d.getElementById('stage');
-      if (!('IntersectionObserver' in w)) { (w.requestIdleCallback || setTimeout)(initOil, { timeout: 1200 }); return; }
-      var io0 = new IntersectionObserver(function (en) {
-        if (en[0].isIntersecting) { io0.disconnect(); (w.requestIdleCallback || setTimeout)(initOil, { timeout: 600 }); }
-      }, { rootMargin: '0px' });
-      io0.observe(st);
+      var done = false, evs = ['pointermove', 'pointerdown', 'scroll', 'touchstart', 'keydown'];
+      var go = function () { if (done) return; done = true; evs.forEach(function (ev) { removeEventListener(ev, go); }); (w.requestIdleCallback || setTimeout)(initOil, { timeout: 500 }); };
+      evs.forEach(function (ev) { addEventListener(ev, go, { passive: true, once: true }); });
+      setTimeout(go, 7000);
     };
     if (d.readyState === 'complete') startOil(); else w.addEventListener('load', startOil);
   }
 
-  /* ---------- Список услуг: превью фото у курсора (только мышь) ---------- */
-  var srw = d.querySelector('.srw');
-  if (srw && w.matchMedia('(hover:hover) and (min-width:960px)').matches) {
-    var pv = srw.querySelector('.sr-prev'), pimgs = pv.querySelectorAll('img'), px = 0, py = 0, rq = 0;
-    srw.addEventListener('pointermove', function (e) {
-      var r = srw.getBoundingClientRect(); px = e.clientX - r.left + 60; py = e.clientY - r.top - 125;
-      if (!rq) rq = requestAnimationFrame(function () { rq = 0; pv.style.transform = 'translate(' + px + 'px,' + py + 'px)'; });
-    });
-    srw.querySelectorAll('.sr a').forEach(function (a) {
-      a.addEventListener('pointerenter', function () { var k = a.getAttribute('data-img'); pimgs.forEach(function (im) { im.classList.toggle('on', im.getAttribute('data-k') === k); }); pv.classList.add('on'); });
-    });
-    srw.addEventListener('pointerleave', function () { pv.classList.remove('on'); });
-  }
+  /* ---------- Схема замены масла: шаги по прокрутке, вне списка — по таймеру ---------- */
+  d.querySelectorAll('.eng').forEach(function (svg) {
+    var flow = svg.closest('.flow');
+    var set = function (n) {
+      svg.setAttribute('data-step', n);
+      if (flow) flow.querySelectorAll('[data-s]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-s') == n); });
+    };
+    if (reduce) { set(4); return; }
+    if (flow && 'IntersectionObserver' in w) {
+      var sio = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) set(en.target.getAttribute('data-s')); }); }, { rootMargin: innerWidth < 960 ? '-70% 0px -26% 0px' : '-45% 0px -45% 0px' });
+      flow.querySelectorAll('.fl-s').forEach(function (el) { sio.observe(el); });
+      set(1);
+    } else {
+      var n = 1, tm = null;
+      var vio = 'IntersectionObserver' in w ? new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting && !tm) tm = setInterval(function () { n = n % 4 + 1; set(n); }, 2600);
+        else if (!es[0].isIntersecting && tm) { clearInterval(tm); tm = null; }
+      }) : null;
+      if (vio) vio.observe(svg);
+    }
+  });
 
   /* ---------- Интерактивная карта (загружается по кнопке) ---------- */
   d.querySelectorAll('.netmap-load').forEach(function (b) {

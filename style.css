@@ -472,3 +472,128 @@ a.chip:hover{border-color:var(--y);color:var(--y)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.strip-t,.mq-t{animation:none}.js .rv{opacity:1;transform:none;transition:none}*{transition:none!important}}
 .calc>*,.calc-f>*,.fgrid>*,.fld{min-width:0}
 .fld select{text-overflow:ellipsis}
+
+/* ================= v6: анимации вместо фото ================= */
+/* Герой с 3D-маслом */
+.hero5{overflow:hidden;min-height:calc(100svh - 66px);display:flex;align-items:flex-end;padding-bottom:clamp(36px,5vw,64px);background:radial-gradient(55% 60% at 78% 40%,rgba(255,194,14,.12),transparent 70%),var(--bg)}
+.hero5 .stage{position:absolute;inset:0;margin:0;max-width:none;aspect-ratio:auto;z-index:0}
+.hero5 #oil{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.4s}
+.hero5 .gl-on #oil{opacity:1}
+.hero5 .gl-on .drop-fb{opacity:0}
+.hero5 .drop-fb{right:10%;top:14%;width:min(30vw,240px)}
+.hero5-in{position:relative;z-index:2;pointer-events:none}
+.hero5-in a,.hero5-in button{pointer-events:auto}
+.hero5 .stats{margin-top:clamp(36px,5vw,64px)}
+@media (max-width:959px){.hero5{align-items:stretch;padding-top:42vh}.hero5 .drop-fb{left:50%;right:auto;transform:translateX(-50%);top:6vh;width:150px}}
+
+/* Схема замены масла */
+.sec-flow .statement{margin-bottom:clamp(40px,6vw,80px)}
+.flow{display:grid;gap:24px}
+.fl-sticky{position:sticky;top:76px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:radial-gradient(70% 60% at 50% 60%,rgba(255,194,14,.07),transparent 70%),var(--bg-2)}
+.fl-dots{display:flex;gap:6px;justify-content:center;padding:8px 0 4px}
+.fl-dots i{width:22px;height:3px;border-radius:2px;background:var(--line-2);transition:background .3s,width .3s}
+.fl-dots i.on{background:var(--y);width:40px}
+.fl-list{display:grid}
+.fl-s{padding:26px 0;border-bottom:1px solid var(--line);color:#8f8c86;transition:color .5s}
+.fl-s.on{color:var(--text)}
+.fl-s:not(.on) p,.fl-s:not(.on) .mono{color:#8f8c86}
+.fl-s .mono{color:var(--y);font-size:.8rem}
+.fl-s h3{font-size:clamp(1.4rem,2.8vw,2.2rem);letter-spacing:-.025em;margin:8px 0}
+.fl-s p{color:#bdbab3;margin:0;max-width:46ch}
+@media (max-width:959px){.flow{display:block}.fl-fig{position:sticky;top:66px;z-index:2;background:var(--bg);padding:8px 0}.fl-sticky{position:static;padding:6px}.fl-sticky .eng{max-height:30vh;margin:0 auto}.fl-s{min-height:42vh}}
+@media (min-width:960px){.flow{grid-template-columns:1.05fr 1fr;gap:72px}.fl-s{min-height:62vh;display:flex;flex-direction:column;justify-content:center}.fl-fig{order:0}}
+
+.eng{width:100%;height:auto;overflow:visible}
+.eng-grid path{stroke:rgba(255,255,255,.035)}
+.eng-body path,.eng-body circle{fill:none;stroke:#8f8c86;stroke-width:2.2;stroke-linejoin:round}
+.eng-body .eng-thin,.eng .eng-thin{stroke-width:1.4;opacity:.7;fill:none;stroke:#8f8c86}
+.eng-body .eng-pan{stroke:#d6d3cc}
+.eng .lvl{transform-box:fill-box;transition:transform 1.6s var(--ease)}
+.lvl-pan{transform:translateY(0)}
+.lvl-can{transform:translateY(60px)}
+.oil-old{fill:url(#oilO)}
+.oil-new{fill:url(#oilN);opacity:0;transition:opacity .6s}
+.eng .lvl path{animation:wv 3.4s linear infinite}
+@keyframes wv{to{transform:translateX(-100px)}}
+.plug rect{fill:#d6d3cc;transition:transform .8s var(--ease)}
+.stream{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:6 10;opacity:0;transition:opacity .4s;animation:flow .5s linear infinite}
+.stream-drain{stroke:#5a4216}
+.stream-fill{stroke:var(--y)}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.can>rect{fill:none;stroke:#8f8c86;stroke-width:2}
+.flt rect{fill:#1a1a1a;stroke:#8f8c86;stroke-width:2;transition:fill .4s,stroke .4s}
+.flt-in{transition:transform 1s var(--ease);transform-box:view-box}
+.fun path{fill:none;stroke:var(--y);stroke-width:2.2;stroke-linejoin:round;opacity:0;transform:translateY(-20px);transition:opacity .5s,transform .6s var(--ease)}
+.cap rect{fill:#1a1a1a;stroke:#d6d3cc;stroke-width:2;transition:transform .6s var(--ease)}
+.dip-rod{stroke:#d6d3cc;stroke-width:3}
+.dip circle{fill:var(--y)}
+.dip-m{stroke:var(--y);stroke-width:2}
+.dip{transition:transform 1s var(--ease)}
+.ok circle{fill:var(--ok);opacity:0;transition:opacity .4s}
+.ok path{fill:none;stroke:#04210f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s}
+.rec circle{fill:var(--red);animation:blink 1.4s infinite}
+.rec text{fill:#d6d3cc;font:700 14px var(--fm);letter-spacing:.1em}
+@keyframes blink{50%{opacity:.2}}
+.eng-lbl{fill:#5d5a55;font:500 11px var(--fm);letter-spacing:.16em}
+/* шаг 1: слив */
+.eng[data-step="1"] .lvl-pan{transform:translateY(64px)}
+.eng[data-step="1"] .lvl-can{transform:translateY(8px)}
+.eng[data-step="1"] .stream-drain{opacity:1}
+.eng[data-step="1"] .plug rect{transform:translateY(8px)}
+/* шаг 2: фильтр */
+.eng[data-step="2"] .lvl-pan,.eng[data-step="3"] .lvl-pan{transform:translateY(64px)}
+.eng[data-step="2"] .lvl-can,.eng[data-step="3"] .lvl-can,.eng[data-step="4"] .lvl-can{transform:translateY(8px)}
+.eng[data-step="2"] .flt-in{animation:flt 2.6s var(--ease) infinite}
+.eng[data-step="2"] .flt rect{stroke:var(--y)}
+@keyframes flt{0%,100%{transform:none}40%,60%{transform:translate(40px,0)}}
+/* шаг 3: заливка */
+.eng[data-step="3"] .fun path,.eng[data-step="3"] .stream-fill{opacity:1;transform:none}
+.eng[data-step="3"] .cap rect{transform:translate(70px,-30px)}
+.eng[data-step="3"] .lvl-pan{animation:fill 2.2s var(--ease) .3s forwards}
+.eng[data-step="3"] .oil-new,.eng[data-step="4"] .oil-new{opacity:1}
+.eng[data-step="3"] .flt rect,.eng[data-step="4"] .flt rect{fill:rgba(255,194,14,.15);stroke:var(--y)}
+@keyframes fill{to{transform:translateY(0)}}
+/* шаг 4: проверка */
+.eng[data-step="4"] .dip{transform:translateY(-34px)}
+.eng[data-step="4"] .ok circle,.eng[data-step="4"] .ok path{opacity:1}
+
+/* Канистра */
+.oils-r{display:grid;gap:28px}
+.cani-w{display:grid;place-items:center;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:radial-gradient(60% 60% at 50% 60%,rgba(255,194,14,.1),transparent 70%),var(--bg-2)}
+.cani{width:min(220px,60vw);height:auto}
+.cani-b{fill:none;stroke:#d6d3cc;stroke-width:2.4;stroke-linejoin:round}
+.cani-sc{stroke:#8f8c86;stroke-width:1.6}
+.cani-t{fill:#0c0c0c;font:800 22px var(--f);letter-spacing:-.02em}
+.cani-l{animation:slosh 5s ease-in-out infinite;transform-origin:110px 200px;transform-box:view-box}
+.cani-l path{animation:wv2 3s linear infinite}
+@keyframes wv2{to{transform:translateX(-80px)}}
+@keyframes slosh{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(3deg) translateY(-4px)}75%{transform:rotate(-3deg) translateY(2px)}}
+
+/* Волна масла в призыве */
+.cta{position:relative;overflow:hidden}
+.cta-in{position:relative;z-index:1}
+.wavebg{position:absolute;left:0;bottom:0;width:200%;height:140px;opacity:.9}
+.wavebg path{fill:rgba(255,194,14,.10)}
+.wavebg .wv1{animation:wvb 14s linear infinite}
+.wavebg .wv2{fill:rgba(255,194,14,.06);animation:wvb 22s linear infinite reverse;transform:translateY(14px)}
+@keyframes wvb{to{transform:translateX(-50%)}}
+
+/* Филиалы без фото */
+.br{grid-template-columns:56px 1fr}
+.br-no{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2);color:var(--y);font-size:.9rem;transition:background .25s,color .25s}
+.br:hover .br-no{background:var(--y);color:var(--y-ink);border-color:var(--y)}
+.br-no-s{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;border-style:dashed}
+@media (min-width:640px){.br{grid-template-columns:72px 1fr auto}}
+.bcard-top{position:relative;display:flex;align-items:flex-end;min-height:130px;padding:18px 22px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(255,194,14,.08),transparent 60%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(255,255,255,.035) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(255,255,255,.035) 23px 24px)}
+.bcard-top-s{background:repeating-linear-gradient(45deg,#151515 0 14px,#111 14px 28px)}
+.bcard-no{font-size:clamp(2.2rem,4vw,3.2rem);font-weight:800;letter-spacing:-.04em;line-height:1}
+.bcard:hover .bcard-no{color:var(--y)}
+.ping{position:absolute;right:26px;top:26px;width:12px;height:12px;border-radius:50%;background:var(--y)}
+.ping::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--y);animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.eng .lvl path,.stream,.cani-l,.cani-l path,.wavebg path,.ping::after,.rec circle,.eng[data-step="2"] .flt-in{animation:none}}
+.pist rect{fill:#1f1f1f;stroke:#8f8c86;stroke-width:1.6}
+.hero5 .drop-fb{top:auto;bottom:34%}
+@media (max-width:959px){.hero5 .drop-fb{bottom:auto}}
+
+@media (min-width:960px){.hero5 h1{font-size:clamp(3rem,6vw,6.4rem);max-width:11.5ch}.hero5-r{max-width:560px}}

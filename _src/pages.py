@@ -19,7 +19,7 @@ def branch_card(p, h="h3"):
     badge = f'<span class="badge">{e(p["badge"])}</span>' if p.get("badge") else ""
     shop = '<li>Магазин автомасел</li>' if p.get("shop") else ""
     return f"""<article class="bcard rv" id="b-{p['slug']}">
- <a class="bcard-img" href="/tochki/{p['slug']}/" tabindex="-1" aria-hidden="true">{pic(p['img'], p['img_alt'], sizes="(min-width: 960px) 25vw, 100vw")}{badge}</a>
+ <a class="bcard-top" href="/tochki/{p['slug']}/" tabindex="-1" aria-hidden="true"><span class="bcard-no">{e(p['short'].split(', ')[-1])}</span>{badge}<span class="ping"></span></a>
  <div class="bcard-b">
   {status_el(p)}
   <{h} class="bcard-t"><a href="/tochki/{p['slug']}/" data-ev="branch_select" data-branch="{p['slug']}">{e(p['title'])}</a></{h}>
@@ -34,7 +34,7 @@ def branch_card(p, h="h3"):
 
 def soon_card(p):
     return f"""<article class="bcard bcard-soon rv" id="b-{p['slug']}">
- <div class="bcard-img soon-img"><span class="soon-mark">{icon("tool")}</span><span class="badge badge-d">Скоро открытие</span></div>
+ <div class="bcard-top bcard-top-s"><span class="bcard-no">{e(p['short'].split(', ')[-1])}</span><span class="badge badge-d">Скоро открытие</span></div>
  <div class="bcard-b">
   <p class="status soon"><i class="dot"></i><span>{e(p['soon_text'])}</span></p>
   <h3 class="bcard-t">{e(p['title'])}</h3>
@@ -185,7 +185,7 @@ def rating_block():
 
 
 def cta_band(title="Узнайте точную стоимость для вашего автомобиля", qs=""):
-    return f"""<section class="cta"><div class="wrap cta-in rv">
+    return f"""<section class="cta">{wave_bg()}<div class="wrap cta-in rv">
  <p class="kicker">Связь с администратором</p>
  <h2 class="disp disp-m">{e(title)}</h2>
  <p class="lead">Назовите марку, модель и год или пришлите VIN — подберём масло и назовём стоимость.</p>
@@ -274,24 +274,72 @@ EQUIP = [
 
 
 
-# ---------- v5: компоненты главной ----------
-STRIP = [
-    ("s-boks", "Бокс Motor Oil на Пригородной: смотровая яма и магазин"),
-    ("s-atf", "Установка для замены ATF и бочки масел"),
-    ("s-vyveska", "Вывеска Motor Oil на Дюсембекова, 67/8"),
-    ("s-yama", "Смотровая яма: вид сверху"),
-    ("s-interer", "Бокс на Дюсембекова, 67/1в"),
-    ("s-fasad", "Филиал на Пригородной, 1/2"),
-    ("s-priemka", "Зона приёма клиентов"),
-    ("s-boks4", "Бокс №4 на Дюсембекова, 67/6"),
-    ("s-yama2", "Маслосборник у смотровой ямы"),
+# ---------- v6: анимации вместо фото ----------
+OIL_DEFS = ('<defs><linearGradient id="oilN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24d"/><stop offset=".55" stop-color="#f0a406"/><stop offset="1" stop-color="#9a5a00"/></linearGradient>'
+            '<linearGradient id="oilO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4216"/><stop offset="1" stop-color="#241804"/></linearGradient>'
+            '<clipPath id="cpPan"><path d="M150 330h300l-24 62H174z"/></clipPath><clipPath id="cpCan"><rect x="236" y="424" width="128" height="48" rx="8"/></clipPath></defs>')
+
+
+def engine_scene():
+    """Схема замены масла в разрезе: двигатель, поддон, фильтр, воронка, щуп. Шаги переключает data-step (1–4)."""
+    wave = "M0 0q25 -8 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0v80H0z"
+    return f"""<svg class="eng" viewBox="60 20 480 470" data-step="1" role="img" aria-label="Схема замены масла: слив, фильтр, заливка, проверка уровня">{OIL_DEFS}
+ <g class="eng-grid">{"".join(f'<path d="M{x} 20V490"/>' for x in range(60, 541, 40))}{"".join(f'<path d="M60 {y}H540"/>' for y in range(20, 491, 40))}</g>
+ <g class="eng-body">
+  <path d="M170 120h260l20 40v170H150V160z"/>
+  <path d="M200 120V80h200v40"/>
+  <path d="M196 150h48v96h-48zM276 150h48v96h-48zM356 150h48v96h-48z" class="eng-thin"/>
+  <g class="pist"><rect x="200" y="176" width="40" height="26" rx="3"/><rect x="280" y="196" width="40" height="26" rx="3"/><rect x="360" y="176" width="40" height="26" rx="3"/>
+  <path d="M220 202l40 74M300 222l0 54M380 202l-40 74" class="eng-thin"/></g>
+  <circle cx="300" cy="286" r="24" class="eng-thin"/><circle cx="300" cy="286" r="6"/>
+  <path class="eng-pan" d="M150 330h300l-24 62H174z"/>
+ </g>
+ <g clip-path="url(#cpPan)"><g class="lvl lvl-pan"><g transform="translate(140 336)"><path class="oil-old" d="{wave}"/><path class="oil-new" d="{wave}"/></g></g></g>
+ <g class="plug"><rect x="290" y="390" width="20" height="10" rx="2"/></g>
+ <path class="stream stream-drain" d="M300 402V430"/>
+ <g class="can"><rect x="236" y="424" width="128" height="48" rx="8"/><g clip-path="url(#cpCan)"><g class="lvl lvl-can"><g transform="translate(220 428)"><path class="oil-old" d="{wave}"/></g></g></g></g>
+ <g class="flt"><g class="flt-in"><rect x="462" y="196" width="50" height="84" rx="10"/><path d="M462 214h50M462 262h50" class="eng-thin"/><path d="M450 238h12" class="eng-thin"/></g></g>
+ <g class="fun"><path d="M262 18h76l-28 40v14h-20V58z"/></g>
+ <path class="stream stream-fill" d="M300 72V120"/>
+ <g class="cap"><rect x="284" y="66" width="32" height="14" rx="3"/></g>
+ <g class="dip"><path d="M402 60v150" class="dip-rod"/><circle cx="402" cy="56" r="7"/><path d="M396 190h12M396 200h12" class="dip-m"/></g>
+ <g class="ok"><circle cx="402" cy="30" r="16"/><path d="M394 30l6 6 11-12"/></g>
+ <g class="rec"><circle cx="96" cy="48" r="6"/><text x="110" y="53">REC</text></g>
+ <text class="eng-lbl" x="112" y="470">MOTOR OIL · СХЕМА ЗАМЕНЫ</text>
+</svg>"""
+
+
+FLOW = [
+    ("Сливаем старое масло", "Машина на смотровой яме, откручиваем пробку поддона и сливаем всё отработанное масло до последней капли."),
+    ("Меняем фильтр", "Снимаем старый масляный фильтр и ставим новый, подобранный под ваш двигатель."),
+    ("Заливаем новое", "Масло с допуском производителя, объём — по регламенту вашего двигателя. Подбор делаем по VIN."),
+    ("Проверяем и снимаем на видео", "Проверяем уровень и подтёки, бесплатно смотрим другие жидкости. Видео работы храним 30 дней."),
 ]
 
 
-def photo_strip():
-    one = "".join(f'<figure class="strip-i">{pic(n, a, sizes="(min-width: 960px) 22vw, 60vw")}</figure>' for n, a in STRIP)
-    dup = one.replace('alt="', 'aria-hidden="true" alt="" data-alt="')
-    return f'<div class="strip" role="group" aria-label="Фотографии филиалов"><div class="strip-t">{one}{dup}</div></div>'
+def flow_block():
+    steps = "".join(f'<li class="fl-s" data-s="{i + 1}"><span class="mono">{i + 1:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(FLOW))
+    return f"""<div class="flow">
+ <div class="fl-fig"><div class="fl-sticky">{engine_scene()}<div class="fl-dots" aria-hidden="true">{"".join(f'<i data-s="{i + 1}"></i>' for i in range(len(FLOW)))}</div></div></div>
+ <ol class="fl-list">{steps}</ol>
+</div>"""
+
+
+def canister():
+    wave = "M0 0q20 -7 40 0t40 0t40 0t40 0t40 0t40 0v200H0z"
+    return f"""<svg class="cani" viewBox="0 0 220 280" aria-hidden="true">{OIL_DEFS}
+ <clipPath id="cpCani"><path d="M40 60h100l40 40v150a14 14 0 0 1-14 14H54a14 14 0 0 1-14-14z"/></clipPath>
+ <g clip-path="url(#cpCani)"><g class="cani-l"><g transform="translate(-20 130)"><path d="{wave}" fill="url(#oilN)"/></g><g transform="translate(-60 122)"><path d="{wave}" fill="url(#oilN)" opacity=".55"/></g></g></g>
+ <path class="cani-b" d="M40 60h100l40 40v150a14 14 0 0 1-14 14H54a14 14 0 0 1-14-14z"/>
+ <path class="cani-b" d="M60 60V34h36v26M150 60l22-22 16 16-14 14"/>
+ <text x="110" y="205" text-anchor="middle" class="cani-t">5W-30</text>
+ <path class="cani-b cani-sc" d="M48 120h10M48 160h10M48 200h10"/>
+</svg>"""
+
+
+def wave_bg(cls="wavebg"):
+    w = "M0 40q60 -30 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0v60H0z"
+    return f'<svg class="{cls}" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path class="wv1" d="{w}"/><path class="wv2" d="{w}"/></svg>'
 
 
 def brand_marquee():
@@ -300,38 +348,17 @@ def brand_marquee():
     return f'<div class="mq" role="group" aria-label="Обслуживаем: {e(", ".join(names))}"><div class="mq-t" aria-hidden="true">{row}{row}</div></div>'
 
 
-PILLARS = [
-    ("Подбор по VIN", "Определяем двигатель и коробку по VIN и подбираем масло с допуском, который указал производитель. Не «примерно подходит», а точно.", "s-atf"),
-    ("Видео каждой работы", "Снимаем замену на видео: какое масло залили и какой фильтр поставили. Запись храним 30 дней и отправляем владельцу по запросу.", "s-yama"),
-    ("Документы и книжка", "Выдаём документ о работе и делаем запись в электронной сервисной книжке. Условия гарантии конкретной машины заранее уточняйте у дилера.", "s-interer"),
-]
-
-
-def pillars():
-    out = ""
-    for i, (t, d, img) in enumerate(PILLARS):
-        out += f"""<article class="pil rv"><div class="pil-img">{pic(img, t, sizes="(min-width: 960px) 30vw, 100vw")}</div>
- <p class="pil-n mono">{i + 1:02d} / {len(PILLARS):02d}</p><h3>{e(t)}</h3><p>{e(d)}</p></article>"""
-    return f'<div class="pils">{out}</div>'
-
-
 HOME_SVC = ["zamena-masla-v-dvigatele", "zamena-masla-v-akpp", "zamena-masla-v-variatore-cvt", "zamena-masla-v-robote-dct-dsg",
             "zamena-masla-v-mkpp", "zamena-masla-v-mostah-i-razdatke", "zamena-masla-v-mufte-haldex", "zamena-tormoznoj-zhidkosti", "zamena-zhidkosti-gur"]
-SVC_IMG = {"zamena-masla-v-dvigatele": "s-yama2", "zamena-masla-v-akpp": "s-atf", "zamena-masla-v-variatore-cvt": "s-boks",
-           "zamena-masla-v-robote-dct-dsg": "s-interer", "zamena-masla-v-mkpp": "s-yama", "zamena-masla-v-mostah-i-razdatke": "s-boks4",
-           "zamena-masla-v-mufte-haldex": "s-priemka", "zamena-tormoznoj-zhidkosti": "s-fasad", "zamena-zhidkosti-gur": "s-vyveska"}
-
-
 def svc_rows(slugs=HOME_SVC):
     out = ""
     for i, sl in enumerate(slugs):
         sv = SVC[sl]
         note = f'<small>{e(sv["card_price_note"])}</small>' if sv.get("card_price_note") else ""
-        out += (f'<li class="sr rv"><a href="/uslugi/{sl}/" data-img="{SVC_IMG.get(sl, "")}"><span class="sr-n mono">{i + 1:02d}</span>'
+        out += (f'<li class="sr rv"><a href="/uslugi/{sl}/"><span class="sr-n mono">{i + 1:02d}</span>'
                 f'<span class="sr-t"><b>{e(sv["name"])}</b><em>{e(sv["desc"])}</em></span>'
                 f'<span class="sr-p">{e(sv["card_price"])}{note}</span><span class="sr-a">{icon("arrow")}</span></a></li>')
-    prev = "".join(f'<img src="/img/{n}-640.webp" alt="" data-k="{n}" loading="lazy" decoding="async">' for n in sorted(set(SVC_IMG.values())))
-    return f'<div class="srw"><ol class="srs">{out}</ol><div class="sr-prev" aria-hidden="true">{prev}</div></div>'
+    return f'<div class="srw"><ol class="srs">{out}</ol></div>'
 
 
 OIL_BRANDS = ["Castrol", "Shell", "Mobil", "Idemitsu", "Liqui Moly", "Bardahl", "Fuchs"]
@@ -346,18 +373,18 @@ def oils_block():
   <div class="btns">{wa_btn("btn btn-wa btn-lg", "oils", "Здравствуйте! Хочу подобрать масло. Мой автомобиль: ", "Подобрать масло в WhatsApp")}<a class="btn btn-line btn-lg" href="/katalog/">Каталог {icon("arrow")}</a></div>
   <p class="oil-b mono"><i>Бренды в магазине</i>{brands}</p>
   <p class="small muted">Наличие конкретного масла уточняйте у администратора.</p></div>
- <ul class="oil-cs">{cats}</ul>
+ <div class="oils-r"><div class="cani-w rv">{canister()}</div><ul class="oil-cs">{cats}</ul></div>
 </div>"""
 
 
 def branch_rows():
     out = ""
     for p in POINTS:
-        out += f"""<li class="br rv"><a class="br-img" href="/tochki/{p['slug']}/" tabindex="-1" aria-hidden="true">{pic(p['img'], p['img_alt'], sizes="(min-width: 960px) 20vw, 100vw")}</a>
+        out += f"""<li class="br rv"><a class="br-no mono" href="/tochki/{p['slug']}/" tabindex="-1" aria-hidden="true">{POINTS.index(p) + 1:02d}</a>
  <div class="br-t"><h3><a href="/tochki/{p['slug']}/" data-ev="branch_select" data-branch="{p['slug']}">{e(p['title'])}</a></h3>{status_el(p)}<p class="muted">{e(p['street'])} · {hours_text(p)}</p></div>
  <div class="br-b">{route_btns(p, "rbtn")}</div></li>"""
     for p in SOON:
-        out += f"""<li class="br br-soon rv"><div class="br-img br-img-s"><span class="mono">скоро</span></div>
+        out += f"""<li class="br br-soon rv"><span class="br-no br-no-s mono" aria-hidden="true">скоро</span>
  <div class="br-t"><h3>{e(p['title'])}</h3><p class="status soon"><i class="dot"></i><span>{e(p['soon_text'])}</span></p><p class="muted">{e(p['street'])}</p></div>
  <div class="br-b"><a class="rbtn" href="{p['gis']}" rel="nofollow noopener">{icon("map")}<span>2ГИС</span></a></div></li>"""
     return f'<ul class="brs">{out}</ul>'
@@ -371,7 +398,11 @@ def build_home():
     stats_h = "".join(f'<li><b>{v}</b><span>{e(t)}</span></li>' for v, t in stats)
     body = f"""
 <section class="hero5">
- <div class="wrap">
+ <div class="stage" id="stage">
+  <svg class="drop-fb" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="dg" cx="38%" cy="58%" r="70%"><stop offset="0" stop-color="#ffd76a"/><stop offset=".45" stop-color="#d98b07"/><stop offset="1" stop-color="#3a2203"/></radialGradient></defs><path d="M100 18c34 52 62 92 62 132a62 62 0 0 1-124 0c0-40 28-80 62-132z" fill="url(#dg)"/><ellipse cx="78" cy="140" rx="12" ry="26" fill="#fff" opacity=".35"/></svg>
+  <canvas id="oil" aria-hidden="true"></canvas>
+ </div>
+ <div class="wrap hero5-in">
   <p class="kicker">Караганда · {len(POINTS)} филиала · ежедневно</p>
   <h1 class="disp">Профессиональная замена масла в&nbsp;Караганде</h1>
   <div class="hero5-r">
@@ -379,32 +410,22 @@ def build_home():
    <div class="btns">{call_btn("btn btn-y btn-lg", "hero", "Позвонить")}{wa_btn("btn btn-line btn-lg", "hero", "Здравствуйте! Хочу записаться на замену масла.", "Записаться в WhatsApp")}</div>
    <div class="hero5-s">{status_el(p0)}<a class="lnk" href="/raschet/" data-ev="calc_open" data-place="hero">Рассчитать стоимость {icon("arrow")}</a><a class="lnk" href="/tochki/">Выбрать филиал {icon("arrow")}</a></div>
   </div>
+ <ul class="stats rv">{stats_h}</ul>
  </div>
- {photo_strip()}
 </section>
 
 <section class="sec-mq"><p class="wrap kicker">Специализация — китайские автомобили. Обслуживаем и другие марки</p>{brand_marquee()}</section>
 
-<section class="sec"><div class="wrap">
- <h2 class="statement rv">Меняем масло так, как задумал производитель: <span class="y">по допуску, по VIN и на видео.</span></h2>
- {pillars()}
+<section class="sec sec-flow"><div class="wrap">
+ <p class="kicker">Как мы меняем масло</p>
+ <h2 class="statement rv">Так, как задумал производитель: <span class="y">по допуску, по VIN и на видео.</span></h2>
+ {flow_block()}
 </div></section>
 
 <section class="sec sec-2" id="uslugi"><div class="wrap">
  {shead("Услуги и цены", "Что меняем", "Цены на работы одинаковые во всех филиалах. Масло и фильтры — по прайсу магазина.", action=f'<a class="lnk" href="/uslugi/">Полный прайс {icon("arrow")}</a>')}
  {svc_rows()}
 </div></section>
-
-<section class="sec-oil">
- <div class="stage" id="stage">
-  <svg class="drop-fb" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="dg" cx="38%" cy="58%" r="70%"><stop offset="0" stop-color="#ffd76a"/><stop offset=".45" stop-color="#d98b07"/><stop offset="1" stop-color="#3a2203"/></radialGradient></defs><path d="M100 18c34 52 62 92 62 132a62 62 0 0 1-124 0c0-40 28-80 62-132z" fill="url(#dg)"/><ellipse cx="78" cy="140" rx="12" ry="26" fill="#fff" opacity=".35"/></svg>
-  <canvas id="oil" aria-hidden="true"></canvas>
- </div>
- <div class="wrap oil-in">
-  <h2 class="disp disp-m rv">Масло —<br>это точность</h2>
-  <ul class="stats rv">{stats_h}</ul>
- </div>
-</section>
 
 <section class="sec"><div class="wrap">{oils_block()}</div></section>
 
@@ -425,8 +446,8 @@ def build_home():
 
 
 def page_hero(kicker, h1, lead, extra="", img=None, img_alt=""):
-    m = f'<div class="ph-m">{pic(img, img_alt, "rounded", eager=True, sizes="(min-width: 960px) 36vw, 100vw")}</div>' if img else ""
-    return f"""<section class="ph{' ph-img' if img else ''}"><div class="wrap ph-in"><div class="ph-t"><p class="kicker kicker-y">{e(kicker)}</p><h1>{h1}</h1><p class="lead">{lead}</p>{extra}</div>{m}</div></section>"""
+    m = ""
+    return f"""<section class="ph"><div class="wrap ph-in"><div class="ph-t"><p class="kicker kicker-y">{e(kicker)}</p><h1>{h1}</h1><p class="lead">{lead}</p>{extra}</div>{m}</div></section>"""
 
 
 def build_services():
@@ -548,14 +569,13 @@ def build_points():
         others = "".join(branch_card(q) for q in POINTS if q is not p)
         extra = f'<p>{e(p["extra"])}</p>' if p.get("extra") else ""
         svcs = "".join(f'<li><a href="/uslugi/{s["slug"]}/">{e(s["short"])}</a><span>{e(s["card_price"])}</span></li>' if s.get("page") else f'<li><span>{e(s["short"])}</span><span>{e(s["card_price"])}</span></li>' for s in SERVICES if s.get("price") is not None)
-        img2 = pic(p["img2"], f"Motor Oil, {p['street']}: бокс", "rounded", sizes="(min-width: 960px) 30vw, 100vw") if p.get("img2") else ""
-        body = f"""<section class="ph ph-img"><div class="wrap ph-in">
+        img2 = ""
+        body = f"""<section class="ph"><div class="wrap ph-in">
  <div class="ph-t"><p class="kicker kicker-y">Филиал · {e(p['short'])}</p><h1>Motor Oil — {e(p['title'])}</h1>
   <p class="lead">Пункт замены масла{' и магазин автомасел' if p.get('shop') else ''} в Караганде. Специализация — китайские автомобили ({BRANDS_CN}), обслуживаем и другие марки.</p>
   {status_el(p, "status status-d")}
   <div class="btns">{call_btn("btn btn-y", "branch_page", "Позвонить")}{wa_btn("btn btn-wa", "branch_page", f"Здравствуйте! Вопрос по филиалу {p['short']}.")}</div>
  </div>
- <div class="ph-m">{pic(p['img'], p['img_alt'], "rounded", eager=True, sizes="(min-width: 960px) 36vw, 100vw")}</div>
 </div></section>
 <section class="sec"><div class="wrap split">
  <div><dl class="nap">
@@ -633,7 +653,7 @@ def build_catalog():
 <li><b>Масла на розлив</b> — нужный объём из бочки.</li>
 <li><b>С заменой</b> — при покупке моторного масла работа по замене в двигателе бесплатная.</li>
 <li><b>Юрлицам</b> — договор, НДС и безналичный расчёт.</li></ul></div>
-<div>{pic("oborudovanie-zamena-atf", "Бочки с маслами и оборудование в Motor Oil", "rounded", sizes="(min-width: 960px) 40vw, 100vw")}</div></div></section>
+<div class="cani-w">{canister()}</div></div></section>
 {cta_band("Подберём масло под ваш автомобиль")}"""
     page("/katalog/", "Моторные масла, фильтры и жидкости в Караганде — магазин Motor Oil",
          "Магазин Motor Oil в Караганде: моторные и трансмиссионные масла, масла на розлив, масляные, воздушные и салонные фильтры, технические жидкости. Подбор по допуску.",
@@ -647,15 +667,19 @@ def build_trust():
                      f'<div class="btns">{call_btn("btn btn-y", "ph", "Позвонить")}{calc_btn("btn btn-line", "", "ph")}</div>',
                      "interer-dyusembekova-67-1v", "Бокс Motor Oil со смотровой ямой и стеллажами масел")
     body += f"""<section class="sec"><div class="wrap">{shead("Преимущества", "Почему выбирают MOTOR OIL")}{adv_strip()}</div></section>
-<section class="sec sec-mist"><div class="wrap split"><div>{shead("Процесс", "Как проходит обслуживание")}{steps_html()}</div><div class="split-m">{pic("boks-prigorodnaya-yama", "Бокс и магазин автомасел Motor Oil на Пригородной, 1/2", "rounded", sizes="(min-width: 960px) 40vw, 100vw")}</div></div></section>
+<section class="sec sec-mist"><div class="wrap split"><div>{shead("Процесс", "Как проходит обслуживание")}{steps_html()}</div><div class="split-m">{engine_scene()}</div></div></section>
 <section class="sec sec-dark metal"><div class="wrap"><div class="tiles tiles-2">
  <article class="tile tile-d rv">{icon("video")}<h3>Видеофиксация работы</h3><p>Каждую замену снимаем на видео: видно, какое масло залили, какой фильтр поставили и что работа сделана полностью. Запись храним 30 дней и по запросу отправляем владельцу.</p></article>
  <article class="tile tile-d rv">{icon("doc")}<h3>Документы для клиента</h3><p>Выдаём документ о выполненной работе и делаем запись в электронной сервисной книжке. Используем масла и фильтры с допуском производителя. Условия гарантии конкретного автомобиля заранее уточняйте у дилера.</p></article>
 </div></div></section>
-<section class="sec"><div class="wrap">{shead("Оборудование", "Наше оборудование")}{gallery(EQUIP)}</div></section>
+<section class="sec"><div class="wrap">{shead("Оборудование", "Наше оборудование")}<div class="tiles">
+ <article class="tile rv">{icon("tool")}<h3>Смотровые ямы</h3><p>Работаем снизу: видно поддон, пробку и фильтр, проверяем подтёки.</p></article>
+ <article class="tile rv">{icon("gearbox")}<h3>Установка для ATF</h3><p>Частичная и полная замена масла в АКПП с контролем уровня.</p></article>
+ <article class="tile rv">{icon("drop")}<h3>Маслосборники</h3><p>Отработанное масло сливаем полностью и утилизируем.</p></article>
+ <article class="tile rv">{icon("can")}<h3>Масла на розлив</h3><p>Нужный объём из бочки — без лишних литров.</p></article></div></div></section>
 <section class="sec sec-mist"><div class="wrap split split-50"><div>{shead("Команда", "Наши мастера")}<p class="lead-s">Мастера MOTOR OIL каждый день обслуживают китайские автомобили: знают, на каких моделях стоит вариатор, а на каких «мокрый» робот 7DCT, и какие жидкости нужны каждой коробке. Обслуживаем и автомобили других марок.</p><p>Перед работой мастер согласует с вами материалы и стоимость, а после — показывает результат.</p></div>
 <div>{shead("Отзывы", "Реальные отзывы")}{rating_block()}</div></div></section>
-<section class="sec"><div class="wrap">{shead("Филиалы", "Фотографии наших филиалов")}{gallery(branch_photos)}</div></section>
+<section class="sec"><div class="wrap">{shead("Филиалы", "Где нас найти")}{branches_grid()}</div></section>
 {cta_band()}"""
     page("/kak-my-rabotaem/", "Как мы работаем: подбор по VIN, видео, документы — Motor Oil Караганда",
          "Как проходит замена масла в Motor Oil: подбор по VIN и допускам, видеофиксация работы, документы и запись в сервисной книжке, оборудование и фото филиалов.",
@@ -767,7 +791,7 @@ def build_kk():
     def hk(p):
         h = p["hours"]
         return f'дс–сб {h["mon_sat"][0]}–{h["mon_sat"][1]}, жс {h["sun"][0]}–{h["sun"][1]}'
-    pts = "".join(f"""<li class="br rv"><a class="br-img" href="/tochki/{p['slug']}/" tabindex="-1" aria-hidden="true">{pic(p['img'], p['img_alt'], sizes="(min-width: 960px) 20vw, 100vw")}</a>
+    pts = "".join(f"""<li class="br rv"><a class="br-no mono" href="/tochki/{p['slug']}/" tabindex="-1" aria-hidden="true">{POINTS.index(p) + 1:02d}</a>
  <div class="br-t"><h3><a href="/tochki/{p['slug']}/">{e(p['short'].replace('бокс №4', '№4 бокс'))}</a></h3><p class="muted">{hk(p)}</p></div>
  <div class="br-b">{route_btns(p, "rbtn")}</div></li>""" for p in POINTS)
     body = f"""<section class="ph"><div class="wrap ph-in"><div class="ph-t"><p class="kicker">Motor Oil · Қарағанды</p><h1 class="disp">Қарағандыда май ауыстыру</h1>
